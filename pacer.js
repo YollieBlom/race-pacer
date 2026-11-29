@@ -131,7 +131,18 @@ const autoCue = (g, p, i, n) => {
 
 /* ---------- render ---------- */
 let R = null;
+/* ---------- training partner: "Train for this goal" opens the plan setup on the main site ---------- */
+const tpLink = () => {
+  const b = $('tp-go'); if (!b || !S.race || !S.dist) return;
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date());
+  const up = S.race.date && S.race.date >= day;
+  b.hidden = $('tp-go-txt').hidden = !up;
+  if (!up) return;
+  const p = new URLSearchParams({ tp: 1, race: S.race.id, rn: S.race.name, rd: S.race.date, km: S.dist.km, dl: S.dist.label || '', goal: Math.round(S.goal) });
+  b.href = (window.TRP_MAIN || 'https://runnersplayground.com/') + '?' + p + '#diary';
+};
 const render = () => {
+  tpLink();
   R = compute();
   const D = km();
   $('o-pace').textContent = fmtPace(R.avg);
