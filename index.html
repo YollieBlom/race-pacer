@@ -34,7 +34,7 @@ button,input,select{font:inherit;color:inherit}
 .trp-links a{flex:none;text-decoration:none;padding:9px 12px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
 .trp-links a:hover{background:var(--tq-l)}
 .trp-links a[aria-current=page]{background:var(--ye);border:2px solid var(--ink);padding:7px 10px}
-@media(max-width:560px){.trp-logo span{display:none}}
+@media(max-width:560px){.trp-logo span{display:none}.trp-nav .in{gap:6px;padding:8px 10px}.trp-links{font-size:14px}.trp-links a{padding:8px 9px}.trp-links .wide-only{display:none}.trp-nav .acct-btn{min-height:40px}.trp-nav .acct-btn i{width:28px;height:28px}}
 /* race header */
 .race{background:var(--tq);border-bottom:var(--line)}
 .race .in{max-width:1240px;margin:0 auto;padding:20px 16px 22px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:end}
@@ -237,11 +237,11 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 <nav class="trp-nav" aria-label="Runners Playground"><div class="in">
  <a class="trp-logo" id="home-link" href="https://runnersplayground.com/" aria-label="The Runners Playground home"><svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="9" width="38" height="26" rx="13" fill="none" stroke="#2EC4B6" stroke-width="5"/><rect x="11" y="16" width="22" height="12" rx="6" fill="#FFD23F" stroke="#0F2236" stroke-width="2.5"/><circle cx="34" cy="10" r="5" fill="#FF5C8A" stroke="#0F2236" stroke-width="2.5"/></svg><span>The Runners <b>Playground</b></span></a>
  <div class="trp-links">
-  <a href="https://runnersplayground.com/">Home</a>
+  <a class="wide-only" href="https://runnersplayground.com/">Home</a>
   <a href="https://runnersplayground.com/#tools">Tools</a>
   <a href="https://runnersplayground.com/#diary">Diary</a>
   <a href="./" aria-current="page">Race Pacers</a>
-  <a href="https://runnersplayground.com/#play">Play</a>
+  <a class="wide-only" href="https://runnersplayground.com/#play">Play</a>
  </div>
 </div></nav>
 
