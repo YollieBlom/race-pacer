@@ -101,6 +101,18 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:20px
 .card{background:#fff;border:var(--line);border-radius:24px;padding:18px;box-shadow:6px 6px 0 var(--ink)}
 .card+.card{margin-top:20px}
 .card h2{font-size:24px;margin-bottom:12px}
+/* fold-away cards */
+.card-top{display:flex;align-items:center;gap:10px;cursor:pointer;margin:-4px 0 12px;user-select:none}
+.card-top h2{flex:1;margin:0}
+.card-tog{flex:none;width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;background:var(--ye);font-weight:900;font-size:18px;cursor:pointer;display:grid;place-items:center;transition:transform .2s}
+.card-tog svg{width:18px;height:18px;transition:transform .2s}
+.card.shut .card-tog{background:#fff}
+.card.shut .card-tog svg{transform:rotate(-90deg)}
+.card.shut .card-top{margin-bottom:-4px}
+.card.shut>.card-body{display:none}
+.card.shut{padding-top:14px;padding-bottom:14px}
+.fold-all{max-width:1240px;margin:14px auto 0;padding:0 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px;color:var(--slate)}
+.fold-all span{margin-right:auto}
 .label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -239,6 +251,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 
 
 
+<div class="fold-all" id="fold-all"><span>Sections</span><button type="button" class="btn sm" data-fold="open">Open all</button><button type="button" class="btn sm" data-fold="close">Close all</button></div>
 <main>
  <!-- PLAN -->
  <section class="panel" id="p-plan" aria-label="Your plan">
@@ -327,6 +340,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  <!-- COURSE -->
  <section class="panel" id="p-course" aria-label="Course">
   <div class="card">
+   <h2>Course profile</h2>
    <div class="kpis">
     <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
     <div class="kpi"><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
@@ -335,7 +349,6 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <div class="kpi hl"><b id="k-heat" class="num">–</b><span id="k-heat2">race-morning weather</span></div>
    </div>
    <div class="chart-head">
-    <h2 style="margin:0">Course profile</h2>
     <div class="row">
      <div class="seg sm" role="group" aria-label="Chart mode">
       <button type="button" id="m-inspect" aria-pressed="true">Inspect</button>
@@ -364,7 +377,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  <!-- SPLITS -->
  <section class="panel" id="p-splits" aria-label="Splits">
   <div class="card">
-   <div class="chart-head"><h2 style="margin:0">Km splits</h2><span class="pill ink" id="sp-chip">–</span></div>
+   <h2>Km splits <span class="pill ink" id="sp-chip" style="font-size:13px;vertical-align:middle">–</span></h2>
    <div class="scroll">
     <table>
      <thead><tr><th>Km</th><th>Section</th><th>Grade</th><th>Pace</th><th class="hide-sm">vs avg</th><th>Clock</th><th class="hide-sm">Time of day</th><th class="hide-sm">Effort</th><th class="hide-sm">Cadence</th><th class="hide-sm">Quads</th></tr></thead>

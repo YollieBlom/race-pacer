@@ -326,7 +326,7 @@ const loadWeather = async () => {
 
 /* ---------- tabs (phones) ---------- */
 /* phones show every section in one long page; this just scrolls to a section */
-const showTab = id => { const el = id === 'p-course' ? $('chart') : $(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (id === 'p-course') requestAnimationFrame(draw); };
+const showTab = id => { const el = id === 'p-course' ? $('chart') : $(id); if (el && window.openCard) window.openCard(el.matches('.panel') ? el.querySelector('.card-body') : el); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (id === 'p-course') requestAnimationFrame(draw); };
 
 /* ---------- sharing ---------- */
 const shareUrl = () => { const u = new URL(location.href.split('?')[0]); const p = new URLSearchParams({ race: S.race.id, d: S.dist.key, t: fmtHMS(S.goal), s: S.strat, w: S.watch ? 1 : 0, kg: S.mass, cad: S.cad }); if (S.bus.trim()) p.set('bus', S.bus.trim()); return u + '?' + p; };
@@ -695,6 +695,39 @@ $('ch-list').addEventListener('click', e => {
   const sel = $('race-sel'); sel.value = b.dataset.id; sel.dispatchEvent(new Event('change'));
   closeChooser(); window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+/* ---------- fold-away cards: heading at the top, tap to open/close ---------- */
+(() => {
+  const saved = store.get('folds') || {};
+  const DEFAULT_OPEN = { 'predict-my-time': true };
+  const cards = [...document.querySelectorAll('main .card')];
+  const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+  const setOpen = (c, open, keep = true) => {
+    c.classList.toggle('shut', !open);
+    c.querySelector('.card-tog').setAttribute('aria-expanded', open);
+    c.querySelector('.card-tog').setAttribute('aria-label', (open ? 'Close ' : 'Open ') + c.dataset.title);
+    if (keep) { saved[c.dataset.fold] = open; store.set('folds', saved); }
+  };
+  cards.forEach((c, i) => {
+    const h = c.querySelector('h2'); if (!h) return;
+    const key = c.id === 'pr-card' ? 'predict-my-time' : (c.closest('section') || {}).id + '-' + i;
+    c.dataset.fold = key; c.dataset.title = (h.firstChild ? h.firstChild.textContent : h.textContent).trim() || 'section';
+    const body = document.createElement('div'); body.className = 'card-body'; body.id = 'fold-' + i;
+    while (c.firstChild) body.appendChild(c.firstChild);
+    h.remove();
+    const top = document.createElement('div'); top.className = 'card-top';
+    top.innerHTML = `<button type="button" class="card-tog" aria-controls="${body.id}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
+    top.prepend(h);
+    c.append(top, body);
+    top.addEventListener('click', e => { if (e.target.closest('a,input,select')) return; setOpen(c, c.classList.contains('shut')); });
+    setOpen(c, key in saved ? saved[key] : !!DEFAULT_OPEN[key], false);
+  });
+  window.openCard = el => { const c = el && el.closest && el.closest('.card'); if (c && c.classList.contains('shut')) setOpen(c, true); };
+  $('fold-all').addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return; cards.forEach(c => c.dataset.fold && setOpen(c, b.dataset.fold === 'open')); });
+  // a link or jump to something inside a closed card opens that card first
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) window.openCard(t.matches('.card') ? t.firstElementChild : t); }, true);
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) window.openCard(t.matches('.card') ? t.firstElementChild : t); }
+})();
 
 /* ---------- remember + boot ---------- */
 const saveLocal = () => store.set('last', { race: S.race.id, d: S.dist.key, goal: Math.round(S.goal), strat: S.strat, kg: S.mass, cad: S.cad, bus: S.bus, w: S.watch });
