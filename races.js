@@ -37,6 +37,7 @@ window.LEADERBOARD_URL = "https://script.google.com/macros/s/AKfycbwigsHxdzNvrx1
 window.RACES = [
   {
     id: "westvaal",
+    province: "MP",
     name: "Westvaal VW 10km Race",
     date: "2026-12-05",
     venue: "R40 in front of Westvaal VW, Riverside, Mbombela",
@@ -75,6 +76,7 @@ window.RACES = [
 
   {
     id: "mataffin",
+    province: "MP",
     name: "Mataffin Home Run",
     date: "2026-11-21",
     venue: "Mbombela Stadium ↔ Halls Farm ↔ Crocodile River",
@@ -131,6 +133,7 @@ window.RACES = [
 
   {
     id: "kaapsehoop",
+    province: "MP",
     name: "Kaapsehoop 4 in 1 Marathon",
     date: "2026-11-07",
     venue: "Kaapsehoop escarpment → Mbombela Stadium",

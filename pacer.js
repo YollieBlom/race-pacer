@@ -279,7 +279,8 @@ const setupRace = (id, distKey) => {
   const done = isDone(S.race);
   $('r-status').textContent = done ? 'Past race · see the results' : days === 0 ? 'Race day! Good luck' : days != null ? days + (days === 1 ? ' day to go' : ' days to go') : 'Race pacer';
   $('r-status').className = 'pill ' + (done ? 'pk' : 'ye');
-  $('r-meta').innerHTML = [d ? esc(fmtDate(d)) : '', esc(S.race.venue || ''), S.race.entryUrl ? `<a href="${esc(S.race.entryUrl)}" target="_blank" rel="noopener">Race entries</a>` : '']
+  const PROV = window.PROVINCES || {};
+  $('r-meta').innerHTML = [d ? esc(fmtDate(d)) : '', esc(S.race.venue || ''), S.race.province && PROV[S.race.province] ? esc(PROV[S.race.province]) : '', S.race.entryUrl ? `<a href="${esc(S.race.entryUrl)}" target="_blank" rel="noopener">Race entries</a>` : '', S.race.infoUrl ? `<a href="${esc(S.race.infoUrl)}" target="_blank" rel="noopener">Race info</a>` : '']
     .filter(Boolean).map(x => `<span class="pill">${x}</span>`).join('');
   $('dist-seg').innerHTML = S.race.distances.map(x => `<button type="button" data-dist="${esc(x.key)}" aria-pressed="${x.key === S.dist.key}">${esc(x.label)}${x.start ? ' · ' + esc(x.start) : ''}</button>`).join('');
   setupDistance();
@@ -294,7 +295,9 @@ const setupDistance = () => {
   $('goal-chips').innerHTML = (S.dist.goals || []).map(t => `<button type="button" class="chip tq" data-t="${esc(t)}">${esc(fmtDur(parseT(t)))}</button>`).join('');
   const notes = [];
   if (S.race.note) notes.push(S.race.note);
-  if (S.dist.estimated) notes.push('Heads up: the hills for this course are not mapped yet, so the profile is drawn flat and the landmark distances are approximate.');
+  if (S.dist.note) notes.push(S.dist.note);
+  if (S.dist.estimated) notes.push('Heads up: the hills for this course are not mapped yet, so the profile is drawn flat' + ((S.dist.landmarks || []).length ? ' and the landmark distances are approximate.' : '. Got a GPX of the route? Send it in and we\'ll map it.'));
+  if (S.dist.kind === 'trail') notes.push('Trail race: treat the splits as a rough guide, because footing and steep climbs change your pace a lot.');
   $('r-notice').hidden = !notes.length; $('r-notice').firstElementChild.textContent = notes.join(' ');
   S.sel = null; S.hover = 0;
   loadNodes();
@@ -650,6 +653,48 @@ $('pr-quest').addEventListener('click', async () => {
 });
 $('pr-use').addEventListener('click', () => { if (!P.res) return; setGoal(P.res); toast('Goal set to ' + fmtDur(P.res) + '. Your splits are ready!'); });
 drawRuns();
+
+/* ---------- race chooser (search + province filter) ---------- */
+const CH = { prov: store.get('prov') || 'all', when: 'up', q: '' };
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const drawChooser = () => {
+  const PROV = window.PROVINCES || {};
+  const pool = RACES.filter(r => CH.when === 'past' ? isDone(r) : !isDone(r));
+  const counts = {}; pool.forEach(r => { counts[r.province || '?'] = (counts[r.province || '?'] || 0) + 1; });
+  $('ch-prov').innerHTML = `<button type="button" data-p="all" aria-pressed="${CH.prov === 'all'}">All SA <span>${pool.length}</span></button>` +
+    Object.keys(PROV).filter(k => counts[k]).map(k => `<button type="button" data-p="${k}" aria-pressed="${CH.prov === k}" title="${esc(PROV[k])}">${esc(PROV[k])} <span>${counts[k]}</span></button>`).join('');
+  const words = norm(CH.q).split(/\s+/).filter(Boolean);
+  const list = pool.filter(r => CH.prov === 'all' || r.province === CH.prov)
+    .filter(r => { const hay = norm([r.name, r.venue, PROV[r.province], r.distances.map(x => x.label).join(' ')].join(' ')); return words.every(w => hay.includes(w)); })
+    .sort((a, b) => CH.when === 'past' ? String(b.date).localeCompare(String(a.date)) : String(a.date || '9').localeCompare(String(b.date || '9')));
+  let month = '';
+  $('ch-list').innerHTML = list.length ? list.map(r => {
+    const dt = r.date ? new Date(r.date + 'T00:00:00') : null;
+    const m = dt ? MONTHS[dt.getMonth()] + ' ' + dt.getFullYear() : 'Date TBC';
+    const head = m !== month ? (month = m, `<h3 class="ch-month">${esc(m)}</h3>`) : '';
+    const dists = r.distances.map(x => x.label.replace(/ \(.*\)$/, '')).join(' · ');
+    return head + `<button type="button" class="ch-item${S.race && r.id === S.race.id ? ' on' : ''}" data-id="${esc(r.id)}">
+      <span class="ch-date"><b>${dt ? dt.getDate() : '?'}</b>${dt ? esc(MONTHS[dt.getMonth()].slice(0, 3)) : ''}</span>
+      <span class="ch-txt"><b>${esc(r.name)}</b><small>${esc(r.venue || '')}</small><small class="ch-d">${esc(dists)}</small></span>
+      <span class="ch-tag">${esc(r.province || '')}</span></button>`;
+  }).join('') : `<p class="ch-none">No races match. Try another province or search word.</p>`;
+  document.querySelectorAll('#ch-when button').forEach(b => b.setAttribute('aria-pressed', b.dataset.when === CH.when));
+};
+const openChooser = () => { CH.when = S.race && isDone(S.race) ? 'past' : 'up'; $('ch-q').value = CH.q = ''; drawChooser(); $('chooser').hidden = false; document.body.style.overflow = 'hidden'; const on = document.querySelector('.ch-item.on'); if (on) on.scrollIntoView({ block: 'center' }); setTimeout(() => $('ch-q').focus({ preventScroll: true }), 50); };
+const closeChooser = () => { $('chooser').hidden = true; document.body.style.overflow = ''; $('race-btn').focus(); };
+$('race-btn').addEventListener('click', openChooser);
+$('ch-close').addEventListener('click', closeChooser);
+$('chooser').addEventListener('click', e => { if (e.target === $('chooser')) closeChooser(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('chooser').hidden) closeChooser(); });
+$('ch-q').addEventListener('input', e => { CH.q = e.target.value; drawChooser(); });
+$('ch-prov').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; CH.prov = b.dataset.p; store.set('prov', CH.prov); drawChooser(); });
+$('ch-when').addEventListener('click', e => { const b = e.target.closest('[data-when]'); if (!b) return; CH.when = b.dataset.when; drawChooser(); });
+$('ch-list').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]'); if (!b) return;
+  const sel = $('race-sel'); sel.value = b.dataset.id; sel.dispatchEvent(new Event('change'));
+  closeChooser(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
 
 /* ---------- remember + boot ---------- */
 const saveLocal = () => store.set('last', { race: S.race.id, d: S.dist.key, goal: Math.round(S.goal), strat: S.strat, kg: S.mass, cad: S.cad, bus: S.bus, w: S.watch });

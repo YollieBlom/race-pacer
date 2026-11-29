@@ -47,6 +47,38 @@ button,input,select{font:inherit;color:inherit}
 .seg button{min-height:44px;padding:8px 16px;border:0;border-radius:13px;background:none;font-weight:800;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .seg.sm button{min-height:36px;padding:6px 12px;font-size:14px}
+/* race chooser */
+.race-btn{min-height:48px;padding:8px 16px;border:var(--line);border-radius:16px;background:var(--ye);font-weight:900;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.race-btn small{font-weight:700;font-size:13px}
+.race-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.chooser{position:fixed;inset:0;z-index:100;background:rgba(15,34,54,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px}
+.ch-box{background:#fff;border:var(--line);border-radius:22px;width:min(640px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:6px 6px 0 var(--pk)}
+.ch-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.ch-head h2{font-size:26px}
+.ch-x{width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;background:#fff;font-weight:900;font-size:18px;cursor:pointer}
+.ch-q{margin:6px 16px;min-height:48px;padding:8px 14px;border:var(--line);border-radius:14px;font-weight:700;font-size:16px}
+.ch-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 16px 0;flex-wrap:wrap}
+.ch-lbl{font-weight:900;font-size:14px}
+.ch-prov{display:flex;gap:6px;overflow-x:auto;padding:8px 16px 10px;scrollbar-width:thin;border-bottom:2px solid var(--mist)}
+.ch-prov button{flex:none;min-height:40px;padding:6px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap}
+.ch-prov button span{display:inline-block;min-width:22px;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--tq-l);font-size:12px}
+.ch-prov button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ch-prov button[aria-pressed=true] span{background:var(--ye);color:var(--ink)}
+.ch-head,.ch-q,.ch-row,.ch-prov{flex:none}
+.ch-list{flex:1;overflow-y:auto;padding:4px 12px 16px;overscroll-behavior:contain}
+.ch-month{font-size:15px;margin:14px 4px 6px;color:var(--tq-d);text-transform:uppercase;letter-spacing:.04em}
+.ch-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px;margin:0 0 6px;border:2px solid var(--mist);border-radius:14px;background:#fff;cursor:pointer}
+.ch-item:hover{border-color:var(--ink);background:var(--tq-l)}
+.ch-item.on{border-color:var(--ink);background:var(--ye-l)}
+.ch-date{flex:none;width:50px;text-align:center;border:2px solid var(--ink);border-radius:12px;padding:3px 0;font-size:12px;font-weight:800;text-transform:uppercase;line-height:1.1}
+.ch-date b{display:block;font:700 20px/1.1 'Fredoka',sans-serif}
+.ch-txt{flex:1;display:flex;flex-direction:column}
+.ch-txt b{font-size:16px;line-height:1.25}
+.ch-txt small{color:var(--slate);font-weight:700;font-size:13px}
+.ch-txt .ch-d{color:var(--tq-d)}
+.ch-tag{flex:none;font-weight:900;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--pk-l)}
+.ch-none{padding:20px 8px;font-weight:700;text-align:center}
+@media(max-width:560px){.chooser{padding:0}.ch-box{max-height:100vh;height:100%;border-radius:0;border-width:0}}
 select.race-sel{min-height:48px;padding:8px 14px;border:var(--line);border-radius:16px;background:#fff;font-weight:800;max-width:100%}
 .notice{max-width:1240px;margin:14px auto 0;padding:0 16px}
 .req-banner{max-width:1240px;margin:14px auto 0;padding:0 16px}
@@ -195,7 +227,8 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
   </div>
   <div class="picker">
    <label class="sr" for="race-sel" style="position:absolute;width:1px;height:1px;overflow:hidden">Choose a race</label>
-   <select id="race-sel" class="race-sel"></select>
+   <select id="race-sel" class="race-sel" tabindex="-1" aria-hidden="true" hidden></select>
+   <button type="button" class="race-btn" id="race-btn" aria-haspopup="dialog">🔎 Change race <small>· all SA races</small></button>
    <div class="seg" id="dist-seg" role="group" aria-label="Distance"></div>
    <div class="seg sm" id="watch-seg" role="group" aria-label="Distance on your watch" hidden></div>
   </div>
@@ -474,7 +507,17 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<div class="chooser" id="chooser" hidden role="dialog" aria-modal="true" aria-labelledby="ch-title">
+ <div class="ch-box">
+  <div class="ch-head"><h2 id="ch-title">Find your race</h2><button type="button" class="ch-x" id="ch-close" aria-label="Close">✕</button></div>
+  <input id="ch-q" class="ch-q" type="search" placeholder="Search a race, town or distance" autocomplete="off" aria-label="Search races">
+  <div class="ch-row"><span class="ch-lbl">Filter by province</span><div class="seg sm" id="ch-when" role="group" aria-label="Upcoming or past"><button type="button" data-when="up">Upcoming</button><button type="button" data-when="past">Past</button></div></div>
+  <div class="ch-prov" id="ch-prov" role="group" aria-label="Province"></div>
+  <div class="ch-list" id="ch-list"></div>
+ </div>
+</div>
 <script src="races.js"></script>
+<script src="races-calendar.js"></script>
 <script src="pacer.js"></script>
 </body>
 </html>
