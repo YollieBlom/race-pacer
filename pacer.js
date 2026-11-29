@@ -469,6 +469,7 @@ $('goal-form').addEventListener('submit', async e => {
     const id = String(Date.now()), key = newKey();
     await post({ action: 'add_goal', race: S.race.id, id, key, name, club, sex, age, distance: S.dist.label, goalTime: fmtHMS(S.goal) });
     store.set('mine', mine().concat(isNew ? { id, key, race: S.race.id, pending: club } : { id, key, race: S.race.id }));
+    if (acct()) acct().saveEntry({ id, key, race: S.race.id }).catch(() => {});
     if (isNew) { post({ action: 'group_request', group: club, town: $('f-ng-town').value.trim(), name }).catch(() => {}); $('f-ng-name').value = ''; $('f-ng-town').value = ''; $('f-club').dataset.want = ''; fillFormGroups(); }
     store.set('mysex', sex); store.set('myage', age);
     if (done) await post({ action: 'log_actual', race: S.race.id, id, key, actualTime: fmtHMS(actual) });
@@ -510,7 +511,7 @@ $('e-del').addEventListener('click', async () => {
   const m = mineOf(S.lb.editing); if (!m) return;
   if (!confirm('Remove yourself from this leaderboard? This cannot be undone.')) return;
   $('e-del').disabled = true;
-  try { await entryCall({ action: 'delete_entry', id: m.id, key: m.key }); store.set('mine', mine().filter(x => String(x.id) !== String(m.id))); $('mo-edit').classList.remove('open'); toast('You have been removed from the leaderboard.'); await loadBoard(); }
+  try { await entryCall({ action: 'delete_entry', id: m.id, key: m.key }); store.set('mine', mine().filter(x => String(x.id) !== String(m.id))); if (acct()) acct().removeEntry(m.id).catch(() => {}); $('mo-edit').classList.remove('open'); toast('You have been removed from the leaderboard.'); await loadBoard(); }
   catch (err) { $('e-msg').textContent = err.message; }
   finally { $('e-del').disabled = false; }
 });
@@ -573,6 +574,22 @@ $('req-form').addEventListener('submit', async e => {
 });
 
 
+/* ---------- member login (shared with the main site) ----------
+   Logged-in members: leaderboard entries follow them to any device, their name is filled in,
+   and "Use my diary runs" fills Predict my time from their Run Diary. */
+const acct = () => window.TRP_ACCOUNT && window.TRP_ACCOUNT.user ? window.TRP_ACCOUNT : null;
+window.addEventListener('trp-auth', async e => {
+  const u = e.detail && e.detail.user, prof = e.detail && e.detail.profile;
+  if (!u) return;
+  if (prof && prof.name && !$('f-name').value) $('f-name').value = prof.name;
+  try {
+    const theirs = await acct().entries(), have = new Set(mine().map(m => String(m.id)));
+    const add = theirs.filter(x => x.id && x.key && !have.has(String(x.id))).map(x => ({ id: String(x.id), key: x.key, race: x.race }));
+    const known = new Set(theirs.map(x => String(x.id)));
+    mine().filter(m => !known.has(String(m.id))).forEach(m => acct().saveEntry(m).catch(() => {})); /* entries made on this device before logging in */
+    if (add.length) { store.set('mine', mine().concat(add)); renderBoard(); }
+  } catch (err) { /* leaderboard still works with this device's entries */ }
+});
 /* ---------- personal race prediction ----------
    Runner enters recent runs: distance, time, effort, optional climb.
    1. Each run becomes a flat-road race effort (climb removed, easy runs scaled up to race effort).
@@ -676,6 +693,26 @@ $('pr-quest').addEventListener('click', async () => {
     P.on = true; showPred();
   } catch (e) {
     info.textContent = "Couldn't reach your Quest runs on this device. Type your runs in below instead.";
+  } finally { btn.disabled = false; }
+});
+$('pr-diary').addEventListener('click', async () => {
+  const info = $('pr-info'), btn = $('pr-diary');
+  if (!acct()) { window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); info.textContent = 'Log in to use the runs in your Run Diary.'; return; }
+  $('pr-err').textContent = ''; info.textContent = 'Looking for your diary runs…'; btn.disabled = true;
+  try {
+    const D = S.dist.km, now = Date.now();
+    const pick = (await acct().runs()).map(r => ({ d: String(r.date || ''), km: parseFloat(r.km), t: +r.secs })).filter(r => {
+      const age = (now - new Date(r.d + 'T12:00:00')) / 864e5;
+      return r.km >= 0.8 && r.km <= 60 && r.t > 0 && age >= -1 && age <= 42;
+    }).map(r => ({ ...r, score: 1 / (1 + Math.abs(Math.log(D / r.km))) * (1 - Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5) / 84) }))
+      .sort((a, b) => b.score - a.score).slice(0, 5);
+    if (!pick.length) { info.innerHTML = 'No runs from the last 6 weeks in your <a href="https://runnersplayground.com/#diary">Run Diary</a> yet. Save a few there, or type them in below.'; return; }
+    P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(Math.round(r.km * 100) / 100), t: fmtDur(r.t), e: 'steady', c: '' }));
+    store.set('runs', P.runs); drawRuns();
+    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your Run Diary. Effort is set to Steady: change it for races or hard sessions, and add the climb if you know it.`;
+    P.on = true; showPred();
+  } catch (e) {
+    info.textContent = "Couldn't load your diary runs right now. Check your connection, or type your runs in below.";
   } finally { btn.disabled = false; }
 });
 $('pr-use').addEventListener('click', () => { if (!P.res) return; setGoal(P.res); toast('Goal set to ' + fmtDur(P.res) + '. Your splits are ready!'); });

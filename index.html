@@ -271,6 +271,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    <p class="muted" style="margin:0">Add 2 to 5 runs from the last 6 weeks (from your watch, Strava or memory). We'll predict your time for <b id="pr-race">this race</b>, including its hills and the race-morning heat.</p>
    <div class="pr-runs" id="pr-runs"></div>
    <div class="row" style="margin-top:12px">
+    <button type="button" class="btn sm ye" id="pr-diary" data-acct hidden>📓 Use my diary runs</button>
     <button type="button" class="btn sm tq" id="pr-quest">🏃 Use my Quest runs</button>
     <button type="button" class="btn sm" id="pr-add">+ Add a run</button>
     <button type="button" class="btn pk" id="pr-go">Predict my time</button>
@@ -557,5 +558,8 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 <script src="races.js"></script>
 <script src="races-calendar.js"></script>
 <script src="pacer.js"></script>
+<!-- member login: the same code and settings as the main site -->
+<script src="https://runnersplayground.com/firebase-config.js"></script>
+<script type="module" src="https://runnersplayground.com/account.js"></script>
 </body>
 </html>
