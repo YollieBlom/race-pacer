@@ -599,19 +599,13 @@ window.addEventListener('trp-auth', async e => {
 const EFFORT = { race: { f: 1, w: 4, name: 'Race / time trial' }, hard: { f: 0.975, w: 3, name: 'Hard' }, steady: { f: 0.93, w: 2, name: 'Steady' }, easy: { f: 0.87, w: 1, name: 'Easy' } };
 const P = { runs: store.get('runs') || [{}, {}, {}], on: false, res: null };
 const readTime = raw => { const v = String(raw || '').trim().replace(/[hms ]+/g, ':').replace(/:+$/, ''); if (/^\d+(\.\d+)?$/.test(v)) return +v * 60; return parseT(v); };
+/* Runs come only from the Run Diary (no typing here). The runs used are shown as small chips. */
+const validRuns = () => P.runs.filter(r => parseFloat(String(r.d || '').replace(',', '.')) > 0 && readTime(r.t));
 function drawRuns() {
-  $('pr-runs').innerHTML = P.runs.map((r, i) => `<div class="pr-run" data-i="${i}">
-    <label>Distance (km)<input data-k="d" inputmode="decimal" placeholder="e.g. 8" value="${esc(r.d || '')}"></label>
-    <label>Time<input data-k="t" inputmode="numeric" placeholder="e.g. 46:30" value="${esc(r.t || '')}"></label>
-    <label>Effort<select data-k="e">${Object.keys(EFFORT).map(k => `<option value="${k}"${(r.e || 'steady') === k ? ' selected' : ''}>${EFFORT[k].name}</option>`).join('')}</select></label>
-    <label>Climb (m) · optional<input data-k="c" inputmode="numeric" placeholder="e.g. 80" value="${esc(r.c || '')}"></label>
-    ${P.runs.length > 1 ? `<button type="button" class="x" data-del="${i}" aria-label="Remove run ${i + 1}">×</button>` : ''}
-  </div>`).join('');
-  $('pr-add').hidden = P.runs.length >= 5;
+  const list = validRuns();
+  $('pr-runs').innerHTML = list.length ? '<span class="muted" style="font-weight:800;font-size:14px">Using:</span>' + list.map(r => `<span class="pr-chip">${esc(r.d)} km · ${esc(r.t)}${r.e && r.e !== 'steady' ? ' · ' + esc(EFFORT[r.e] ? EFFORT[r.e].name.split(' ')[0] : r.e) : ''}</span>`).join('') : '';
+  $('pr-runs').hidden = !list.length;
 }
-$('pr-runs').addEventListener('input', e => { const box = e.target.closest('.pr-run'); if (!box) return; P.runs[+box.dataset.i][e.target.dataset.k] = e.target.value; store.set('runs', P.runs); });
-$('pr-runs').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (!b) return; P.runs.splice(+b.dataset.del, 1); store.set('runs', P.runs); drawRuns(); });
-$('pr-add').addEventListener('click', () => { if (P.runs.length < 5) { P.runs.push({}); drawRuns(); $('pr-runs').lastElementChild.querySelector('input').focus(); } });
 function predictFlat() {
   const D = S.dist.km, out = [];
   P.runs.forEach(r => {
@@ -649,11 +643,6 @@ function showPred() {
   $('pr-heat2').textContent = cost == null ? 'heat added when the forecast appears (about 2 weeks out)' : cost > 0 ? 'with race-morning heat (+' + cost.toFixed(1) + '%)' : 'race morning looks cool: no heat penalty';
   $('pr-out').hidden = false;
 }
-$('pr-go').addEventListener('click', () => {
-  const f = predictFlat();
-  if (!f) { $('pr-err').textContent = 'Add at least one run with a distance and a time (like 8 km in 46:30).'; $('pr-out').hidden = true; return; }
-  $('pr-err').textContent = ''; P.on = true; showPred();
-});
 /* runs logged in Playground Quest (main site), borrowed from this device through bridge.html */
 const BRIDGE = window.TRP_BRIDGE || 'https://runnersplayground.com/bridge.html';
 let bridgeFrame = null;
@@ -675,7 +664,7 @@ const questRuns = () => new Promise((res, rej) => {
 $('pr-quest').addEventListener('click', async () => {
   if (acct()) { $('pr-diary').click(); return; }
   const info = $('pr-info'), btn = $('pr-quest');
-  $('pr-err').textContent = ''; info.textContent = 'Looking for your runs on this phone…'; btn.disabled = true;
+  $('pr-err').textContent = ''; info.textContent = 'Looking for your diary runs…'; btn.disabled = true;
   try {
     const j = await questRuns();
     const D = S.dist.km, now = Date.now();
@@ -686,16 +675,16 @@ $('pr-quest').addEventListener('click', async () => {
     if (!pick.length) {
       info.innerHTML = j.hasQuest
         ? 'No runs with a <b>time</b> from the last 6 weeks on this phone yet. Save a few in your <a href="https://runnersplayground.com/#diary">Run Diary</a> (add the effort), or type them in below.'
-        : 'No runs on this phone yet. <a href="#" data-login>Log in</a> to use your <a href="https://runnersplayground.com/#diary">Run Diary</a>, or type your runs in below.';
+        : 'No diary runs found. <a href="#" data-login>Log in</a>, or save a few runs (with your time) in your <a href="https://runnersplayground.com/#diary">Run Diary</a> first.';
       return;
     }
     P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(r.km), t: fmtDur(r.t), e: EFFORT[r.e] ? r.e : 'steady', c: '' }));
     store.set('runs', P.runs); drawRuns();
     const guessed = pick.filter(r => !EFFORT[r.e]).length;
-    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from this phone.` + (guessed ? (guessed === 1 ? ' One had no effort, so we set it to Steady.' : ` ${guessed} had no effort, so we set them to Steady.`) + ' Change it if needed.' : '') + ' Add the climb if you know it.';
+    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your diary.` + (guessed ? (guessed === 1 ? ' One had no effort, so it counts as Steady.' : ` ${guessed} had no effort, so they count as Steady.`) + ' ' : '');
     P.on = true; showPred();
   } catch (e) {
-    info.textContent = "Couldn't reach your runs on this phone. Type them in below instead.";
+    info.textContent = "Couldn't reach your diary runs. Check your connection and try again.";
   } finally { btn.disabled = false; }
 });
 $('pr-diary').addEventListener('click', async () => {
@@ -709,18 +698,18 @@ $('pr-diary').addEventListener('click', async () => {
       return r.km >= 0.8 && r.km <= 60 && r.t > 0 && age >= -1 && age <= 42;
     }).map(r => ({ ...r, score: (EFFORT[r.e] || EFFORT.steady).w / (1 + Math.abs(Math.log(D / r.km))) * (1 - Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5) / 84) }))
       .sort((a, b) => b.score - a.score).slice(0, 5);
-    if (!pick.length) { info.innerHTML = 'No runs from the last 6 weeks in your <a href="https://runnersplayground.com/#diary">Run Diary</a> yet. Save a few there, or type them in below.'; return; }
+    if (!pick.length) { info.innerHTML = 'No runs from the last 6 weeks in your <a href="https://runnersplayground.com/#diary">Run Diary</a> yet. Save a few runs there (with your time) and come back.'; return; }
     P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(Math.round(r.km * 100) / 100), t: fmtDur(r.t), e: EFFORT[r.e] ? r.e : 'steady', c: '' }));
     store.set('runs', P.runs); drawRuns();
-    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your Run Diary.` + (pick.some(r => !EFFORT[r.e]) ? ' Runs without an effort are set to Steady: change it for races or hard sessions.' : '') + ' Add the climb if you know it.';
+    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your Run Diary.` + (pick.some(r => !EFFORT[r.e]) ? ' Runs without an effort count as Steady.' : '');
     P.on = true; showPred();
   } catch (e) {
-    info.textContent = "Couldn't load your diary runs right now. Check your connection, or type your runs in below.";
+    info.textContent = "Couldn't load your diary runs right now. Check your connection and try again.";
   } finally { btn.disabled = false; }
 });
 $('pr-info').addEventListener('click', e => { if (e.target.closest('[data-login]')) { e.preventDefault(); window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); } });
 $('pr-use').addEventListener('click', () => { if (!P.res) return; setGoal(P.res); toast('Goal set to ' + fmtDur(P.res) + '. Your splits are ready!'); });
-drawRuns();
+drawRuns(); if (validRuns().length) P.on = true;
 
 /* ---------- race chooser (search + province filter) ---------- */
 const CH = { prov: store.get('prov') || 'all', when: 'up', q: '' };

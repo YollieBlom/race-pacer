@@ -165,7 +165,8 @@ input[type=range]{width:100%;accent-color:var(--pk);height:28px}
 .btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
 .muted{color:var(--slate);font-size:14px}
 /* personal prediction */
-.pr-runs{display:grid;gap:10px;margin-top:12px}
+.pr-runs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
+.pr-chip{padding:4px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--tq-l);font-weight:800;font-size:13px}
 .pr-run{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 12px 10px;border:2px solid var(--ink);border-radius:16px;background:var(--tq-l)}
 .pr-run label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:800;color:var(--slate);min-width:0}
 .pr-run input,.pr-run select{min-height:42px;padding:6px 10px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-weight:700;font-size:16px;width:100%;min-width:0}
@@ -277,14 +278,12 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
   <div class="stepg-grid">
   <div class="card" id="pr-card">
    <h2>Predict my time <span class="pill pk" style="font-size:12px;vertical-align:middle">New</span></h2>
-   <p class="muted" style="margin:0">Add 2 to 5 runs from the last 6 weeks (from your watch, Strava or memory). We'll predict your time for <b id="pr-race">this race</b>, including its hills and the race-morning heat.</p>
-   <div class="pr-runs" id="pr-runs"></div>
+   <p class="muted" style="margin:0">One tap: we use your recent runs from your <a href="https://runnersplayground.com/#diary">Run Diary</a> to predict your time for <b id="pr-race">this race</b>, including its hills and the race-morning heat.</p>
    <div class="row" style="margin-top:12px">
     <button type="button" class="btn sm ye" id="pr-diary" hidden>📓 Use my diary runs</button>
-    <button type="button" class="btn sm ye" id="pr-quest">📓 Use my diary runs</button>
-    <button type="button" class="btn sm" id="pr-add">+ Add a run</button>
-    <button type="button" class="btn pk" id="pr-go">Predict my time</button>
+    <button type="button" class="btn pk" id="pr-quest">📓 Predict from my diary</button>
    </div>
+   <div class="pr-runs" id="pr-runs" hidden></div>
    <p class="muted" id="pr-info" aria-live="polite" style="margin:10px 0 0;font-weight:700"></p>
    <p class="muted" id="pr-err" aria-live="polite" style="margin:10px 0 0;color:var(--pk-d);font-weight:800"></p>
    <div class="pr-out" id="pr-out" hidden aria-live="polite">
