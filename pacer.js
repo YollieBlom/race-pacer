@@ -48,7 +48,7 @@ const SURF = { tar: { name: 'Tar', mult: 1, bg: '#fff' }, dirt: { name: 'Dirt', 
 /* ---------- state ---------- */
 const RACES = window.RACES || [];
 const S = { race: null, dist: null, watch: false, goal: 3300, strat: 'effort', mass: 70, cad: 176, bus: '', nodes: [], base: [], splits: [], hover: 0, sel: null, mode: 'inspect', down: false, ghost: null, wx: null,
-  lb: { entries: [], dist: 'all', clubs: new Set(store.get('clubs') || []), rank: 'fastest', editing: null }, shareAll: false };
+  lb: { entries: [], dist: 'all', clubs: new Set(store.get('clubs') || []), sex: '', age: '', groups: null, rank: 'fastest', editing: null }, shareAll: false };
 
 const km = () => S.watch && S.dist.watchKm ? S.dist.watchKm : S.dist.km;
 const raceDate = () => S.race.date ? new Date(S.race.date + 'T00:00:00') : null;
@@ -371,8 +371,23 @@ const setupBoard = () => {
   $('lb-dist').innerHTML = [['all', 'All']].concat(S.race.distances.map(d => [d.key, d.label])).map(([k, l]) => `<button type="button" class="chip" data-ld="${esc(k)}" aria-pressed="${S.lb.dist === k}">${esc(l)}</button>`).join('');
   S.lb.entries = []; S.lb.loaded = false; renderBoard(); loadBoard();
 };
+/* clubs & groups: only the approved list from the "Groups" tab can be picked */
+const SEX_L = { F: 'Female', M: 'Male' };
+const AGE_L = { JUN: 'Junior', SEN: 'Senior', VET: 'Veteran', MAS: 'Master', GM: 'Grand Master', GGM: 'Great Grand Master' };
+const groupNames = () => S.lb.groups || [...new Set(boardEntries().filter(e => !e.example).map(e => String(e.club || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const fillGroupSelect = (sel, want, extra) => {
+  const names = groupNames();
+  const opts = [['', 'Not in a club or group']].concat(names.map(n => [n, n]));
+  if (extra && !names.includes(extra)) opts.push([extra, extra + ' (waiting for approval)']);
+  if (sel.id === 'f-club') opts.push(['__new', '➕ My group isn\'t listed']);
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  sel.value = opts.some(o => o[0] === want) ? want : '';
+};
+const fillFormGroups = () => { const sel = $('f-club'); fillGroupSelect(sel, sel.dataset.want != null ? sel.dataset.want : (store.get('myclub') || '')); $('f-newgrp').hidden = sel.value !== '__new'; };
+$('f-club').addEventListener('change', e => { e.target.dataset.want = e.target.value; $('f-newgrp').hidden = e.target.value !== '__new'; if (e.target.value === '__new') $('f-ng-name').focus(); });
 const setupBoardForm = () => {
-  $('f-done').hidden = true; const c = store.get('myclub'); if (c && !$('f-club').value) $('f-club').value = c;
+  $('f-done').hidden = true; fillFormGroups();
+  if (!$('f-sex').dataset.set) { $('f-sex').value = store.get('mysex') || ''; $('f-age').value = store.get('myage') || ''; $('f-sex').dataset.set = 1; }
   const done = isDone(S.race);
   $('lb-title').textContent = done ? 'Ran this race? Add your result' : 'Lock in your goal & join the leaderboard';
   $('f-actual').hidden = !done; $('f-cal').hidden = done;
@@ -387,7 +402,8 @@ const loadBoard = async () => {
     const data = await res.json();
     let list = Array.isArray(data) ? data : (data.entries || []);
     if (!legacy) list = list.filter(e => !e.race || e.race === S.race.id);
-    S.lb.entries = list; S.lb.loaded = true; renderBoard();
+    S.lb.groups = !Array.isArray(data) && Array.isArray(data.groups) ? data.groups : null;
+    S.lb.entries = list; S.lb.loaded = true; fillFormGroups(); renderBoard();
   } catch (e) { $('lb-body').innerHTML = '<tr><td colspan="6">Could not load the leaderboard. Check your connection and tap Refresh.</td></tr>'; }
   finally { $('lb-refresh').textContent = 'Refresh'; }
 };
@@ -395,8 +411,10 @@ const boardEntries = () => S.lb.entries.length ? S.lb.entries : (S.lb.loaded && 
 const renderBoard = () => {
   const all = boardEntries();
   $('lb-example').hidden = !all.some(e => e.example);
-  const clubs = [...new Set(all.map(e => String(e.club || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  $('club-list').innerHTML = clubs.map(c => `<option value="${esc(c)}">`).join('');
+  const used = new Set(all.map(e => String(e.club || '').trim()).filter(Boolean));
+  const clubs = groupNames().filter(c => used.has(c)).concat([...used].filter(c => !groupNames().includes(c))).sort((a, b) => a.localeCompare(b));
+  $('lb-sex').innerHTML = [['', 'Open (everyone)'], ['F', 'Female'], ['M', 'Male']].map(([k, l]) => `<button type="button" class="chip tq" data-ls="${k}" aria-pressed="${S.lb.sex === k}">${l}</button>`).join('');
+  $('lb-age').innerHTML = [['', 'All ages']].concat(Object.entries(AGE_L)).map(([k, l]) => `<button type="button" class="chip tq" data-la="${k}" aria-pressed="${S.lb.age === k}">${l}</button>`).join('');
   [...S.lb.clubs].forEach(c => { if (!clubs.includes(c) && all.length) S.lb.clubs.delete(c); });
   $('lb-clubs').innerHTML = `<button type="button" class="chip tq" data-lc="" aria-pressed="${S.lb.clubs.size === 0}">All runners</button>` + clubs.map(c => `<button type="button" class="chip tq" data-lc="${esc(c)}" aria-pressed="${S.lb.clubs.has(c)}">${esc(c)}</button>`).join('') + (clubs.length ? '' : '<span class="muted">Clubs appear here once runners add them.</span>');
   document.querySelectorAll('#lb-dist .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.ld === S.lb.dist));
@@ -406,7 +424,7 @@ const renderBoard = () => {
     const d = distOfEntry(e), dk = d ? d.km : parseFloat(e.distance) || null;
     const g = parseT(e.goalTime), a = parseT(e.actualTime);
     return { e, d, dk, g, a, ap: a && dk ? a / dk : null, gp: g && dk ? g / dk : null, diff: a && g ? a - g : null, club: String(e.club || '').trim() };
-  }).filter(r => (S.lb.dist === 'all' || (r.d && r.d.key === S.lb.dist)) && (S.lb.clubs.size === 0 || S.lb.clubs.has(r.club)));
+  }).filter(r => (S.lb.dist === 'all' || (r.d && r.d.key === S.lb.dist)) && (S.lb.clubs.size === 0 || S.lb.clubs.has(r.club)) && (!S.lb.sex || r.e.sex === S.lb.sex) && (!S.lb.age || r.e.age === S.lb.age));
   const fin = rows.filter(r => r.a), pend = rows.filter(r => !r.a);
   if (S.lb.rank === 'fastest') fin.sort((x, y) => S.lb.dist === 'all' ? x.ap - y.ap : x.a - y.a);
   else fin.sort((x, y) => (Math.abs(x.diff ?? 1e9) - Math.abs(y.diff ?? 1e9)) || ((x.diff ?? 1e9) - (y.diff ?? 1e9)));
@@ -427,6 +445,8 @@ $('lb-clubs').addEventListener('click', e => {
   if (!c.dataset.lc) S.lb.clubs.clear(); else S.lb.clubs.has(c.dataset.lc) ? S.lb.clubs.delete(c.dataset.lc) : S.lb.clubs.add(c.dataset.lc);
   store.set('clubs', [...S.lb.clubs]); renderBoard();
 });
+$('lb-sex').addEventListener('click', e => { const c = e.target.closest('[data-ls]'); if (c) { S.lb.sex = c.dataset.ls; renderBoard(); } });
+$('lb-age').addEventListener('click', e => { const c = e.target.closest('[data-la]'); if (c) { S.lb.age = c.dataset.la; renderBoard(); } });
 $('r-fast').addEventListener('click', () => { S.lb.rank = 'fastest'; renderBoard(); });
 $('r-pace').addEventListener('click', () => { S.lb.rank = 'pacing'; renderBoard(); });
 $('lb-refresh').addEventListener('click', loadBoard);
@@ -437,18 +457,22 @@ const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b =>
 const post = body => fetch(lbUrl(S.race), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
 $('goal-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('f-name').value.trim(), club = $('f-club').value.trim();
+  const name = $('f-name').value.trim(), isNew = $('f-club').value === '__new';
+  const club = isNew ? $('f-ng-name').value.trim() : $('f-club').value, sex = $('f-sex').value, age = $('f-age').value;
   if (!name) { toast('Please add your name.'); return; }
+  if (isNew && !club) { toast('Please add the name of your group.'); $('f-ng-name').focus(); return; }
   const done = isDone(S.race);
   const actual = (+$('fa-h').value || 0) * 3600 + (+$('fa-m').value || 0) * 60 + (+$('fa-s').value || 0);
   if (done && actual <= 0) { toast('Please add your actual finish time.'); return; }
   $('f-go').disabled = true; $('f-go').textContent = 'Saving…';
   try {
     const id = String(Date.now()), key = newKey();
-    await post({ action: 'add_goal', race: S.race.id, id, key, name, club, distance: S.dist.label, goalTime: fmtHMS(S.goal) });
-    store.set('mine', mine().concat({ id, key, race: S.race.id }));
+    await post({ action: 'add_goal', race: S.race.id, id, key, name, club, sex, age, distance: S.dist.label, goalTime: fmtHMS(S.goal) });
+    store.set('mine', mine().concat(isNew ? { id, key, race: S.race.id, pending: club } : { id, key, race: S.race.id }));
+    if (isNew) { post({ action: 'group_request', group: club, town: $('f-ng-town').value.trim(), name }).catch(() => {}); $('f-ng-name').value = ''; $('f-ng-town').value = ''; $('f-club').dataset.want = ''; fillFormGroups(); }
+    store.set('mysex', sex); store.set('myage', age);
     if (done) await post({ action: 'log_actual', race: S.race.id, id, key, actualTime: fmtHMS(actual) });
-    if (club) store.set('myclub', club);
+    if (!isNew) store.set('myclub', club);
     $('f-done-msg').textContent = done ? `${name}'s result is on the leaderboard: ${fmtDur(actual)} for ${S.dist.label} (goal ${fmtDur(S.goal)}). Well run!` : `${name} is locked in for ${S.dist.label} at ${fmtDur(S.goal)}! Set a reminder to log your real time after the race.`;
     $('f-gcal').href = gcalUrl(); $('f-done').hidden = false; $('f-name').value = '';
     toast('Goal added to the leaderboard!'); await loadBoard();
@@ -462,7 +486,10 @@ $('lb-body').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]'); if (!b) return;
   const en = S.lb.entries.find(x => String(x.id) === b.dataset.edit); if (!en) return;
   S.lb.editing = en.id;
-  $('e-name').value = en.name || ''; $('e-club').value = en.club || '';
+  $('e-name').value = en.name || '';
+  const pend = (mineOf(en.id) || {}).pending;
+  fillGroupSelect($('e-club'), en.club || (pend || ''), en.club ? '' : pend);
+  $('e-sex').value = en.sex || ''; $('e-age').value = en.age || '';
   $('e-dist').textContent = en.distance || '';
   hmsFrom('eg', parseT(en.goalTime)); hmsFrom('ea', parseT(en.actualTime));
   $('e-msg').textContent = '';
@@ -475,7 +502,7 @@ $('e-save').addEventListener('click', async () => {
   if (!name) { $('e-msg').textContent = 'Please add your name.'; return; }
   if (g <= 0) { $('e-msg').textContent = 'Please add your goal time.'; return; }
   $('e-save').disabled = true;
-  try { await entryCall({ action: 'edit_entry', id: m.id, key: m.key, name, club: $('e-club').value.trim(), goalTime: fmtHMS(g), actualTime: a > 0 ? fmtHMS(a) : '' }); $('mo-edit').classList.remove('open'); toast('Your entry is updated.'); await loadBoard(); }
+  try { await entryCall({ action: 'edit_entry', id: m.id, key: m.key, name, club: $('e-club').value, sex: $('e-sex').value, age: $('e-age').value, goalTime: fmtHMS(g), actualTime: a > 0 ? fmtHMS(a) : '' }); $('mo-edit').classList.remove('open'); toast('Your entry is updated.'); await loadBoard(); }
   catch (err) { $('e-msg').textContent = err.message; }
   finally { $('e-save').disabled = false; }
 });

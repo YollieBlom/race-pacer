@@ -1,13 +1,16 @@
 /**
  * THE RUNNERS PLAYGROUND — RACE LEADERBOARD (Google Apps Script)
  * One Google Sheet holds the goals and finish times for EVERY race.
- * Columns: id | race | name | club | distance | goalTime | actualTime | created | updated
+ * Columns: id | race | name | club | distance | goalTime | actualTime | created | updated | key | sex | age
+ *  sex: M / F / empty.  age: JUN SEN VET MAS GM GGM / empty. Both optional, only used for leaderboard filters.
  *
  * Setup: see SETUP.txt. You only deploy this once; new races just work.
  */
 
 const SHEET_NAME = 'Entries';
-const HEADERS = ['id', 'race', 'name', 'club', 'distance', 'goalTime', 'actualTime', 'created', 'updated', 'key'];
+const HEADERS = ['id', 'race', 'name', 'club', 'distance', 'goalTime', 'actualTime', 'created', 'updated', 'key', 'sex', 'age'];
+const SEXES = ['M', 'F'];
+const AGES = ['JUN', 'SEN', 'VET', 'MAS', 'GM', 'GGM'];
 /* 'key' is a private code kept on the runner's own device. Only that device can edit or remove the entry.
    It is never sent back out with the leaderboard. Entries added before keys existed can only be changed in the sheet. */
 
@@ -34,6 +37,67 @@ function requests_() {
   }
   return sh;
 }
+
+/* ---------- CLUBS & GROUPS ----------
+ * The "Groups" tab is the ONLY list runners can pick from. Only you edit it.
+ * group | also matches | town | show
+ *  group         the name exactly as it should appear, e.g. Legogote Villagers
+ *  also matches  other spellings people typed before, comma separated, e.g. LVRC, Legogote
+ *                (their entries then show under the proper name)
+ *  show          yes / no  (no = hidden from the list and the leaderboard)
+ * The first time this runs it fills the tab with the clubs runners already typed, so you can tidy them.
+ *
+ * The "Group requests" tab collects "my group isn't listed" requests:
+ * received | group | town | name | email | status
+ * To approve one, add it to the Groups tab. The runner's entry shows the group from then on.
+ */
+const GROUP_HEADERS = ['group', 'also matches', 'town', 'show'];
+const gkey_ = v => String(v || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+function groupsSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Groups');
+  if (!sh) {
+    sh = ss.insertSheet('Groups');
+    sh.getRange(1, 1, 1, GROUP_HEADERS.length).setValues([GROUP_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('A:D').setNumberFormat('@');
+    const rows = sheet_().getDataRange().getDisplayValues(), seen = {};
+    for (let i = 1; i < rows.length; i++) { const c = String(rows[i][3] || '').trim(); if (c && !seen[gkey_(c)]) seen[gkey_(c)] = c; }
+    const list = Object.keys(seen).map(k => [seen[k], '', '', 'yes']).sort((a, b) => a[0].localeCompare(b[0]));
+    if (list.length) sh.getRange(2, 1, list.length, 4).setValues(list);
+  }
+  return sh;
+}
+
+/* { names: ['Legogote Villagers', ...], match: { 'legogotevillagers': 'Legogote Villagers', 'lvrc': ... } } */
+function groups_() {
+  const rows = groupsSheet_().getDataRange().getDisplayValues();
+  const names = [], match = {};
+  for (let i = 1; i < rows.length; i++) {
+    const name = String(rows[i][0] || '').trim();
+    if (!name || String(rows[i][3] || 'yes').trim().toLowerCase() === 'no') continue;
+    names.push(name); match[gkey_(name)] = name;
+    String(rows[i][1] || '').split(',').forEach(a => { if (gkey_(a)) match[gkey_(a)] = name; });
+  }
+  names.sort((a, b) => a.localeCompare(b));
+  return { names: names, match: match };
+}
+
+function groupRequests_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Group requests');
+  if (!sh) {
+    sh = ss.insertSheet('Group requests');
+    sh.getRange(1, 1, 1, 6).setValues([['received', 'group', 'town', 'name', 'email', 'status']]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('A:F').setNumberFormat('@');
+  }
+  return sh;
+}
+
+const pick_ = (v, list) => list.indexOf(String(v || '').toUpperCase()) >= 0 ? String(v).toUpperCase() : '';
+const noFormula_ = v => String(v || '').replace(/^[=+\-@]+/, '');
 
 function routeFolder_() {
   const name = 'Runners Playground route requests';
@@ -141,20 +205,23 @@ function doGet(e) {
   const race = clean_(e && e.parameter && e.parameter.race, 40).toLowerCase();
   const sh = sheet_();
   const rows = sh.getDataRange().getDisplayValues();
+  const g = groups_();
   const entries = [];
   for (let i = 1; i < rows.length; i++) {
     const r = rows[i];
     if (!r[0]) continue;
     if (race && String(r[1]).toLowerCase() !== race) continue;
-    entries.push({ id: r[0], race: r[1], name: r[2], club: r[3], distance: r[4], goalTime: r[5], actualTime: r[6], locked: !!r[9] });   // locked = has a private key (the key itself is never sent)
+    // club only shows once it is an approved group; sex/age are only used for filters on the site
+    entries.push({ id: r[0], race: r[1], name: r[2], club: g.match[gkey_(r[3])] || '', distance: r[4], goalTime: r[5], actualTime: r[6], locked: !!r[9], sex: r[10] || '', age: r[11] || '' });   // locked = has a private key (the key itself is never sent)
   }
-  return json_({ entries: entries });
+  return json_({ entries: entries, groups: g.names });
 }
 
 /** POST (text/plain JSON)
- *  { action:'add_goal',   race, id, name, club, distance, goalTime }
+ *  { action:'add_goal',   race, id, name, club, sex, age, distance, goalTime }
  *  { action:'log_actual', race, id, key, actualTime }
- *  { action:'edit_entry', id, key, name, club, goalTime, actualTime }   (actualTime '' = clear it)
+ *  { action:'edit_entry', id, key, name, club, sex, age, goalTime, actualTime }   (actualTime '' = clear it)
+ *  { action:'group_request', group, town, name, email }
  *  { action:'delete_entry', id, key }
  *  { action:'route_request', race, date, distances, place, name, email, note, gpxName, gpx }
  *  { action:'newsletter', name, email, source }
@@ -173,8 +240,8 @@ function doPost(e) {
       const name = clean_(body.name, 40);
       const goal = clean_(body.goalTime, 8);
       if (!race || !name || !validTime_(goal)) return json_({ ok: false, error: 'Missing race, name or goal time.' });
-      sh.appendRow([id, race, name, clean_(body.club, 40), clean_(body.distance, 20), goal, '', now, now, clean_(body.key, 40)]);
-      if (sh.getRange(1, 10).getValue() !== 'key') sh.getRange(1, 10).setValue('key').setFontWeight('bold');
+      sh.appendRow([id, race, noFormula_(name), noFormula_(clean_(body.club, 40)), clean_(body.distance, 20), goal, '', now, now, clean_(body.key, 40), pick_(body.sex, SEXES), pick_(body.age, AGES)]);
+      if (sh.getRange(1, 12).getValue() !== 'age') sh.getRange(1, 10, 1, 3).setValues([['key', 'sex', 'age']]).setFontWeight('bold');
       return json_({ ok: true, id: id });
     }
 
@@ -202,8 +269,9 @@ function doPost(e) {
       if (body.action === 'delete_entry') { sh.deleteRow(i); return json_({ ok: true }); }
       const name = clean_(body.name, 40), goal = clean_(body.goalTime, 8), actual = clean_(body.actualTime, 8);
       if (!name || !validTime_(goal) || (actual && !validTime_(actual))) return json_({ ok: false, error: 'Check the name and times.' });
-      sh.getRange(i, 3, 1, 5).setValues([[name, clean_(body.club, 40), sh.getRange(i, 5).getValue(), goal, actual]]);
+      sh.getRange(i, 3, 1, 5).setValues([[noFormula_(name), noFormula_(clean_(body.club, 40)), sh.getRange(i, 5).getValue(), goal, actual]]);
       sh.getRange(i, 9).setValue(now);
+      sh.getRange(i, 11, 1, 2).setValues([[pick_(body.sex, SEXES), pick_(body.age, AGES)]]);
       return json_({ ok: true });
     }
 
@@ -219,6 +287,14 @@ function doPost(e) {
         fileUrl = folder.createFile(fname, gpx, 'application/gpx+xml').getUrl();
       }
       requests_().appendRow([now, race, date, clean_(body.distances, 40), place, clean_(body.name, 40), clean_(body.email, 80), clean_(body.note, 300), fileUrl, 'new']);
+      return json_({ ok: true });
+    }
+
+    if (body.action === 'group_request') {
+      const group = noFormula_(clean_(body.group, 40));
+      if (!group) return json_({ ok: false, error: 'Please add the group name.' });
+      if (groups_().match[gkey_(group)]) return json_({ ok: true, already: true });
+      groupRequests_().appendRow([now, group, noFormula_(clean_(body.town, 60)), noFormula_(clean_(body.name, 40)), clean_(body.email, 80), 'new']);
       return json_({ ok: true });
     }
 

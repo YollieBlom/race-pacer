@@ -125,6 +125,9 @@ main{max-width:1240px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-dir
 .card.shut{padding-top:14px;padding-bottom:14px}
 .fold-all{max-width:1240px;margin:14px auto 0;padding:0 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:14px;color:var(--slate)}
 .fold-all span{margin-right:auto}
+select.pick{width:100%;min-height:44px;padding:8px 12px;border:var(--line);border-radius:14px;background:#fff;font-weight:700;font-size:16px}
+.two{display:grid;gap:0 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.newgrp{margin-top:10px;padding:12px;border:2px dashed var(--ink);border-radius:14px;background:var(--ye-l)}
 .label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .hms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
@@ -401,9 +404,20 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <form id="goal-form">
      <label class="label" for="f-name">Your name</label>
      <input type="text" id="f-name" maxlength="40" required autocomplete="name">
-     <label class="label" for="f-club">Club or group (optional)</label>
-     <input type="text" id="f-club" maxlength="40" list="club-list" placeholder="e.g. your club, team or work group">
-     <datalist id="club-list"></datalist>
+     <label class="label" for="f-club">Club or group</label>
+     <select id="f-club" class="pick"><option value="">Not in a club or group</option></select>
+     <div id="f-newgrp" class="newgrp" hidden>
+      <label class="label" for="f-ng-name" style="margin-top:0">Group name</label>
+      <input type="text" id="f-ng-name" maxlength="40" placeholder="e.g. Hazyview Harriers">
+      <label class="label" for="f-ng-town">Town (optional)</label>
+      <input type="text" id="f-ng-town" maxlength="60" placeholder="e.g. Hazyview">
+      <p class="muted" style="margin:8px 0 0">We'll add it after a quick check. Your entry shows the group as soon as it's approved.</p>
+     </div>
+     <div class="two">
+      <div><label class="label" for="f-sex">Category (optional)</label><select id="f-sex" class="pick"><option value="">Prefer not to say</option><option value="F">Female</option><option value="M">Male</option></select></div>
+      <div><label class="label" for="f-age">Age group on race day (optional)</label><select id="f-age" class="pick"><option value="">Prefer not to say</option><option value="JUN">Junior (under 20)</option><option value="SEN">Senior (20–39)</option><option value="VET">Veteran (40–49)</option><option value="MAS">Master (50–59)</option><option value="GM">Grand Master (60–69)</option><option value="GGM">Great Grand Master (70+)</option></select></div>
+     </div>
+     <p class="muted" style="margin:6px 0 0">Category and age group are only used for the leaderboard filters. They don't show next to your name.</p>
      <span class="label">Distance and goal</span>
      <p style="margin:0;font-weight:800" id="f-summary">–</p>
      <p class="muted" style="margin:4px 0 12px">Comes from your plan above. Change it there.</p>
@@ -415,7 +429,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
        <div><input class="plain" type="number" id="fa-s" min="0" max="59" aria-label="Seconds" style="text-align:center"><span>sec</span></div>
       </div>
      </div>
-     <p class="muted" style="margin:0 0 10px">Your name, club and times show on the public leaderboard. A first name or nickname is fine. <a href="https://runnersplayground.com/privacy.html">Privacy policy</a></p>
+     <p class="muted" style="margin:12px 0 10px">Your name, club and times show on the public leaderboard. A first name or nickname is fine. <a href="https://runnersplayground.com/privacy.html">Privacy policy</a></p>
      <button type="submit" class="btn dark" id="f-go">Add my goal</button>
      <div id="f-done" hidden style="margin-top:14px" class="banner">
       <b id="f-done-msg"></b>
@@ -426,6 +440,10 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
      <div class="chart-head"><h3 style="font-size:22px">Live leaderboard</h3><button type="button" class="btn sm" id="lb-refresh">Refresh</button></div>
      <span class="label">Distance</span>
      <div class="chips" id="lb-dist"></div>
+     <span class="label">Category</span>
+     <div class="chips" id="lb-sex"></div>
+     <span class="label">Age group</span>
+     <div class="chips" id="lb-age"></div>
      <span class="label">Clubs and groups <span class="muted">(pick one or more)</span></span>
      <div class="chips" id="lb-clubs"></div>
      <span class="label">Rank by</span>
@@ -503,7 +521,11 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 <div class="modal" id="mo-edit" role="dialog" aria-modal="true" aria-labelledby="mo-edit-h"><div class="box">
  <h2 id="mo-edit-h">Edit my entry</h2>
  <label class="label" for="e-name">Your name</label><input type="text" id="e-name" maxlength="40">
- <label class="label" for="e-club">Club or group (optional)</label><input type="text" id="e-club" maxlength="40" list="club-list">
+ <label class="label" for="e-club">Club or group</label><select id="e-club" class="pick"><option value="">Not in a club or group</option></select>
+ <div class="two">
+  <div><label class="label" for="e-sex">Category (optional)</label><select id="e-sex" class="pick"><option value="">Prefer not to say</option><option value="F">Female</option><option value="M">Male</option></select></div>
+  <div><label class="label" for="e-age">Age group (optional)</label><select id="e-age" class="pick"><option value="">Prefer not to say</option><option value="JUN">Junior (under 20)</option><option value="SEN">Senior (20–39)</option><option value="VET">Veteran (40–49)</option><option value="MAS">Master (50–59)</option><option value="GM">Grand Master (60–69)</option><option value="GGM">Great Grand Master (70+)</option></select></div>
+ </div>
  <span class="label">Goal time · <span id="e-dist" style="font-weight:700"></span></span>
  <div class="hms">
   <div><input class="plain" type="number" id="eg-h" min="0" aria-label="Goal hours" style="text-align:center"><span>hours</span></div>
