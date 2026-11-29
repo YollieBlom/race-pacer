@@ -670,9 +670,12 @@ const questRuns = () => new Promise((res, rej) => {
     bridgeFrame.addEventListener('load', () => { bridgeFrame.dataset.ready = '1'; ask(); }, { once: true });
   }
 });
+/* One button: logged-in members get the runs in their Run Diary account; everyone else gets the
+   runs on this phone (the Diary copies saved runs into Playground Quest, which the bridge shares). */
 $('pr-quest').addEventListener('click', async () => {
+  if (acct()) { $('pr-diary').click(); return; }
   const info = $('pr-info'), btn = $('pr-quest');
-  $('pr-err').textContent = ''; info.textContent = 'Looking for your Quest runs…'; btn.disabled = true;
+  $('pr-err').textContent = ''; info.textContent = 'Looking for your runs on this phone…'; btn.disabled = true;
   try {
     const j = await questRuns();
     const D = S.dist.km, now = Date.now();
@@ -682,17 +685,17 @@ $('pr-quest').addEventListener('click', async () => {
     }).sort((a, b) => b.score - a.score).slice(0, 5);
     if (!pick.length) {
       info.innerHTML = j.hasQuest
-        ? 'No Quest runs with a <b>time</b> from the last 6 weeks yet. Next time you log a run in <a href="https://runnersplayground.com/quest.html">Playground Quest</a>, add your time and effort.'
-        : 'No Quest runs on this device yet. Log your runs (with your time) in <a href="https://runnersplayground.com/quest.html">Playground Quest</a> and they\'ll show up here.';
+        ? 'No runs with a <b>time</b> from the last 6 weeks on this phone yet. Save a few in your <a href="https://runnersplayground.com/#diary">Run Diary</a> (add the effort), or type them in below.'
+        : 'No runs on this phone yet. <a href="#" data-login>Log in</a> to use your <a href="https://runnersplayground.com/#diary">Run Diary</a>, or type your runs in below.';
       return;
     }
     P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(r.km), t: fmtDur(r.t), e: EFFORT[r.e] ? r.e : 'steady', c: '' }));
     store.set('runs', P.runs); drawRuns();
     const guessed = pick.filter(r => !EFFORT[r.e]).length;
-    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from Playground Quest.` + (guessed ? (guessed === 1 ? ' One had no effort, so we set it to Steady.' : ` ${guessed} had no effort, so we set them to Steady.`) + ' Change it if needed.' : '') + ' Add the climb if you know it.';
+    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from this phone.` + (guessed ? (guessed === 1 ? ' One had no effort, so we set it to Steady.' : ` ${guessed} had no effort, so we set them to Steady.`) + ' Change it if needed.' : '') + ' Add the climb if you know it.';
     P.on = true; showPred();
   } catch (e) {
-    info.textContent = "Couldn't reach your Quest runs on this device. Type your runs in below instead.";
+    info.textContent = "Couldn't reach your runs on this phone. Type them in below instead.";
   } finally { btn.disabled = false; }
 });
 $('pr-diary').addEventListener('click', async () => {
@@ -701,20 +704,21 @@ $('pr-diary').addEventListener('click', async () => {
   $('pr-err').textContent = ''; info.textContent = 'Looking for your diary runs…'; btn.disabled = true;
   try {
     const D = S.dist.km, now = Date.now();
-    const pick = (await acct().runs()).map(r => ({ d: String(r.date || ''), km: parseFloat(r.km), t: +r.secs })).filter(r => {
+    const pick = (await acct().runs()).map(r => ({ d: String(r.date || ''), km: parseFloat(r.km), t: +r.secs, e: r.effort || '' })).filter(r => {
       const age = (now - new Date(r.d + 'T12:00:00')) / 864e5;
       return r.km >= 0.8 && r.km <= 60 && r.t > 0 && age >= -1 && age <= 42;
-    }).map(r => ({ ...r, score: 1 / (1 + Math.abs(Math.log(D / r.km))) * (1 - Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5) / 84) }))
+    }).map(r => ({ ...r, score: (EFFORT[r.e] || EFFORT.steady).w / (1 + Math.abs(Math.log(D / r.km))) * (1 - Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5) / 84) }))
       .sort((a, b) => b.score - a.score).slice(0, 5);
     if (!pick.length) { info.innerHTML = 'No runs from the last 6 weeks in your <a href="https://runnersplayground.com/#diary">Run Diary</a> yet. Save a few there, or type them in below.'; return; }
-    P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(Math.round(r.km * 100) / 100), t: fmtDur(r.t), e: 'steady', c: '' }));
+    P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(Math.round(r.km * 100) / 100), t: fmtDur(r.t), e: EFFORT[r.e] ? r.e : 'steady', c: '' }));
     store.set('runs', P.runs); drawRuns();
-    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your Run Diary. Effort is set to Steady: change it for races or hard sessions, and add the climb if you know it.`;
+    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your Run Diary.` + (pick.some(r => !EFFORT[r.e]) ? ' Runs without an effort are set to Steady: change it for races or hard sessions.' : '') + ' Add the climb if you know it.';
     P.on = true; showPred();
   } catch (e) {
     info.textContent = "Couldn't load your diary runs right now. Check your connection, or type your runs in below.";
   } finally { btn.disabled = false; }
 });
+$('pr-info').addEventListener('click', e => { if (e.target.closest('[data-login]')) { e.preventDefault(); window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); } });
 $('pr-use').addEventListener('click', () => { if (!P.res) return; setGoal(P.res); toast('Goal set to ' + fmtDur(P.res) + '. Your splits are ready!'); });
 drawRuns();
 
