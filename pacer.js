@@ -281,7 +281,7 @@ const setupRace = (id, distKey) => {
   $('r-status').className = 'pill ' + (done ? 'pk' : 'ye');
   const PROV = window.PROVINCES || {};
   $('r-meta').innerHTML = [d ? esc(fmtDate(d)) : '', esc(S.race.venue || ''), S.race.province && PROV[S.race.province] ? esc(PROV[S.race.province]) : '', S.race.entryUrl ? `<a href="${esc(S.race.entryUrl)}" target="_blank" rel="noopener">Race entries</a>` : '', S.race.infoUrl ? `<a href="${esc(S.race.infoUrl)}" target="_blank" rel="noopener">Race info</a>` : '']
-    .filter(Boolean).map(x => `<span class="pill">${x}</span>`).join('');
+    .filter(Boolean).join(' · ');
   $('dist-seg').innerHTML = S.race.distances.map(x => `<button type="button" data-dist="${esc(x.key)}" aria-pressed="${x.key === S.dist.key}">${esc(x.label)}${x.start ? ' · ' + esc(x.start) : ''}</button>`).join('');
   setupDistance();
   loadWeather(); setupBoard(); showPred();
@@ -723,10 +723,14 @@ $('ch-list').addEventListener('click', e => {
     setOpen(c, key in saved ? saved[key] : !!DEFAULT_OPEN[key], false);
   });
   window.openCard = el => { const c = el && el.closest && el.closest('.card'); if (c && c.classList.contains('shut')) setOpen(c, true); };
-  $('fold-all').addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return; cards.forEach(c => c.dataset.fold && setOpen(c, b.dataset.fold === 'open')); });
-  // a link or jump to something inside a closed card opens that card first
-  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) window.openCard(t.matches('.card') ? t.firstElementChild : t); }, true);
-  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) window.openCard(t.matches('.card') ? t.firstElementChild : t); }
+  if ($('fold-all')) $('fold-all').addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return; cards.forEach(c => c.dataset.fold && setOpen(c, b.dataset.fold === 'open')); });
+  // a link or jump to something inside a closed (or hidden, like the request form) card opens that card first
+  const reveal = t => { const c = t.closest('.card'); if (c && c.hidden) c.hidden = false; window.openCard(t.matches('.card') ? t.firstElementChild : t); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const t = document.getElementById(a.getAttribute('href').slice(1)); if (t) reveal(t); }, true);
+  if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) reveal(t); }
+  // keep the current page visible in the top menu on phones
+  const cur = document.querySelector('.trp-links [aria-current]');
+  if (cur) { const bar = cur.parentElement, over = cur.offsetLeft - bar.offsetLeft + cur.offsetWidth - bar.clientWidth; if (over > 0) bar.scrollLeft = over + 8; }
 })();
 
 /* ---------- remember + boot ---------- */

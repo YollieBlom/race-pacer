@@ -39,7 +39,9 @@ button,input,select{font:inherit;color:inherit}
 .race{background:var(--tq);border-bottom:var(--line)}
 .race .in{max-width:1240px;margin:0 auto;padding:20px 16px 22px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:end}
 .race h1{font-size:clamp(30px,4.6vw,48px)}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-weight:800;font-size:14px}
+.meta{margin:10px 0 0;font-weight:700;font-size:15px;line-height:1.45}
+.meta a{font-weight:900}
+@media(max-width:560px){.race .in{gap:14px;padding:18px 14px 18px}.race .picker{justify-content:flex-start;gap:8px}.race-btn small{display:none}.race-btn{min-height:44px;padding:6px 14px}.seg button{min-height:40px;padding:6px 12px}}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;font-size:14px}
 .pill.ye{background:var(--ye)}.pill.pk{background:var(--pk)}.pill.ink{background:var(--ink);color:#fff}
 .picker{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;align-items:center}
@@ -94,12 +96,22 @@ select.race-sel{min-height:48px;padding:8px 14px;border:var(--line);border-radiu
 .tabs button{min-height:44px;padding:0 2px;border:2px solid var(--ink);border-radius:14px;background:#fff;font-weight:800;font-size:14px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--ye)}
 /* layout */
-main{max-width:1240px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:20px;grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}
-#p-plan{grid-row:span 2}
-#p-board{grid-column:1/-1}
-@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}#p-plan{grid-row:auto}}
-.card{background:#fff;border:var(--line);border-radius:24px;padding:18px;box-shadow:6px 6px 0 var(--ink)}
-.card+.card{margin-top:20px}
+main{max-width:1240px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-direction:column;gap:18px}
+/* 3 numbered steps: Plan / Race day / Join in */
+.stepg{background:var(--tq-l);border-radius:26px;padding:16px 12px 14px}
+.stepg.ye{background:var(--ye-l)}.stepg.pk{background:var(--pk-l)}
+.stepg-h{display:flex;align-items:center;gap:10px;margin:0 4px 12px}
+.stepg-h h2{font-size:23px}
+.stepg-h p{margin:2px 0 0;font-weight:700;font-size:14px;color:var(--slate)}
+.stepg-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font:700 18px/1 'Fredoka',sans-serif}
+.stepg-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-items:start}
+.stepg-grid .wide{grid-column:1/-1}
+@media(min-width:700px){.stepg{padding:20px 18px 18px}.stepg-grid{gap:16px}}
+@media(min-width:900px){#g-plan .stepg-grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}#g-plan .stepg-grid{grid-template-rows:auto 1fr}#pr-card{grid-row:span 2}}
+.req-line{margin:4px 0 0;text-align:center;font-weight:700;font-size:15px;color:var(--slate)}
+.req-line a{color:var(--ink);font-weight:800;text-decoration-color:var(--pk);text-decoration-thickness:3px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--ink)}
+.card+.card{margin-top:0}
 .card h2{font-size:24px;margin-bottom:12px}
 /* fold-away cards */
 .card-top{display:flex;align-items:center;gap:10px;cursor:pointer;margin:-4px 0 12px;user-select:none}
@@ -223,10 +235,10 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  <a class="trp-logo" id="home-link" href="https://runnersplayground.com/" aria-label="The Runners Playground home"><svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="9" width="38" height="26" rx="13" fill="none" stroke="#2EC4B6" stroke-width="5"/><rect x="11" y="16" width="22" height="12" rx="6" fill="#FFD23F" stroke="#0F2236" stroke-width="2.5"/><circle cx="34" cy="10" r="5" fill="#FF5C8A" stroke="#0F2236" stroke-width="2.5"/></svg><span>The Runners <b>Playground</b></span></a>
  <div class="trp-links">
   <a href="https://runnersplayground.com/">Home</a>
-  <a href="https://runnersplayground.com/#calculators">Calculators</a>
-  <a href="https://runnersplayground.com/#diary">Run Diary</a>
+  <a href="https://runnersplayground.com/#tools">Tools</a>
+  <a href="https://runnersplayground.com/#diary">Diary</a>
   <a href="./" aria-current="page">Race Pacers</a>
-  <a href="https://runnersplayground.com/#challenges">Challenges</a>
+  <a href="https://runnersplayground.com/#play">Play</a>
  </div>
 </div></nav>
 
@@ -247,14 +259,10 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  </div>
 </header>
 <div class="notice" id="r-notice" hidden><div></div></div>
-<div class="req-banner"><a href="#req-card"><span aria-hidden="true">🗺️</span> <span>Don't see your race, or know its real route? <b>Request a race</b></span> <span aria-hidden="true" class="arr">→</span></a></div>
-
-
-
-<div class="fold-all" id="fold-all"><span>Sections</span><button type="button" class="btn sm" data-fold="open">Open all</button><button type="button" class="btn sm" data-fold="close">Close all</button></div>
 <main>
- <!-- PLAN -->
- <section class="panel" id="p-plan" aria-label="Your plan">
+ <section class="stepg" id="g-plan" aria-labelledby="g-plan-h">
+  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">1</span><div><h2 id="g-plan-h">Plan your race</h2><p>Start here: it takes about 2 minutes</p></div></div>
+  <div class="stepg-grid">
   <div class="card" id="pr-card">
    <h2>Predict my time <span class="pill pk" style="font-size:12px;vertical-align:middle">New</span></h2>
    <p class="muted" style="margin:0">Add 2 to 5 runs from the last 6 weeks (from your watch, Strava or memory). We'll predict your time for <b id="pr-race">this race</b>, including its hills and the race-morning heat.</p>
@@ -276,7 +284,6 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <div class="foot"><span class="muted" style="font-weight:700">An estimate, not a promise. Races and hard runs count most.</span><button type="button" class="btn dark sm" id="pr-use">Use as my goal</button></div>
    </div>
   </div>
-
   <div class="card">
    <h2>Your goal</h2>
    <span class="label">Finish time</span>
@@ -307,7 +314,6 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <div><b id="o-tod" class="num">–</b><span>finish clock time</span></div>
    </div>
   </div>
-
   <div class="card">
    <h2>Pacing strategy</h2>
    <div class="chips" id="strat-chips">
@@ -325,21 +331,23 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    <label class="label" for="bus">Runner or pace bus name (for sharing)</label>
    <input type="text" id="bus" maxlength="40" placeholder="e.g. Sub-55 bus">
   </div>
-
-  <div class="card">
-   <h2>Take it with you</h2>
-   <div class="row">
-    <button type="button" class="btn wa" id="b-share">Share to WhatsApp</button>
-    <button type="button" class="btn ye" id="b-band">Wrist band</button>
-    <button type="button" class="btn" id="b-copy">Copy plan</button>
-    <button type="button" class="btn" id="b-link">Copy link</button>
-   </div>
-  </div>
+ </div>
  </section>
 
- <!-- COURSE -->
- <section class="panel" id="p-course" aria-label="Course">
-  <div class="card">
+ <section class="stepg ye" id="g-race" aria-labelledby="g-race-h">
+  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">2</span><div><h2 id="g-race-h">Race day</h2><p>Your plan for the road</p></div></div>
+  <div class="stepg-grid">
+  <div class="card wide">
+   <h2>Km splits <span class="pill ink" id="sp-chip" style="font-size:13px;vertical-align:middle">–</span></h2>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>Km</th><th>Section</th><th>Grade</th><th>Pace</th><th class="hide-sm">vs avg</th><th>Clock</th><th class="hide-sm">Time of day</th><th class="hide-sm">Effort</th><th class="hide-sm">Cadence</th><th class="hide-sm">Quads</th></tr></thead>
+     <tbody id="sp-body"></tbody>
+    </table>
+   </div>
+   <p class="muted">Tap a km to see it on the course.</p>
+  </div>
+  <div class="card wide">
    <h2>Course profile</h2>
    <div class="kpis">
     <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
@@ -371,25 +379,21 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    </div>
    <div class="banner" id="banner"></div>
   </div>
-
- </section>
-
- <!-- SPLITS -->
- <section class="panel" id="p-splits" aria-label="Splits">
   <div class="card">
-   <h2>Km splits <span class="pill ink" id="sp-chip" style="font-size:13px;vertical-align:middle">–</span></h2>
-   <div class="scroll">
-    <table>
-     <thead><tr><th>Km</th><th>Section</th><th>Grade</th><th>Pace</th><th class="hide-sm">vs avg</th><th>Clock</th><th class="hide-sm">Time of day</th><th class="hide-sm">Effort</th><th class="hide-sm">Cadence</th><th class="hide-sm">Quads</th></tr></thead>
-     <tbody id="sp-body"></tbody>
-    </table>
+   <h2>Take it with you</h2>
+   <div class="row">
+    <button type="button" class="btn wa" id="b-share">Share to WhatsApp</button>
+    <button type="button" class="btn ye" id="b-band">Wrist band</button>
+    <button type="button" class="btn" id="b-copy">Copy plan</button>
+    <button type="button" class="btn" id="b-link">Copy link</button>
    </div>
-   <p class="muted">Tap a km to see it on the course.</p>
   </div>
+ </div>
  </section>
 
- <!-- LEADERBOARD -->
- <section class="panel" id="p-board" aria-label="Leaderboard">
+ <section class="stepg pk" id="g-join" aria-labelledby="g-join-h">
+  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">3</span><div><h2 id="g-join-h">Join in</h2><p>Add your goal and see who else is running</p></div></div>
+  <div class="stepg-grid">
   <div class="card">
    <h2 id="lb-title">Lock in your goal &amp; join the leaderboard</h2>
    <div id="lb-off" hidden><p style="margin:0" id="lb-off-msg"></p></div>
@@ -437,12 +441,12 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <table><thead><tr><th>#</th><th>Runner</th><th>Distance</th><th>Goal</th><th>Actual</th><th>vs goal</th></tr></thead><tbody id="lb-body"></tbody></table>
    </div>
   </div>
+ </div>
  </section>
 
- <!-- REQUEST A RACE (linked from the banner at the top) -->
- <section class="panel" id="p-req" aria-label="Request a race">
-  <div class="card" id="req-card">
-   <h2>Request a race route</h2>
+ <p class="req-line">Don't see your race, or know its real route? <a href="#req-card">Request a race or route</a></p>
+  <div class="card" id="req-card" hidden>
+   <h2>Request a race or route</h2>
    <p class="muted" style="margin-top:0">Want your race on The Runners Playground, or know the real route for one listed here? Tell us and we'll build its pacer.</p>
    <form id="req-form">
     <label class="label" for="q-race">Race name</label>
@@ -466,7 +470,6 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <p class="muted" id="q-msg" aria-live="polite" style="font-weight:800"></p>
    </form>
   </div>
- </section>
 </main>
 <footer style="max-width:1240px;margin:0 auto;padding:0 16px 32px;font-size:14px;color:#3D4F63">© 2026 The Runners Playground. All rights reserved. · <a href="https://runnersplayground.com/privacy.html">Privacy policy</a> · <button type="button" class="wipe" id="wipe">Delete my pacer data</button></footer>
 
