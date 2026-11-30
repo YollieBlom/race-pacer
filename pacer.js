@@ -764,17 +764,17 @@ $('ch-list').addEventListener('click', e => {
   closeChooser(); window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-/* ---------- fold-away cards: heading at the top, tap to open/close ---------- */
+/* ---------- fold-away cards: heading at the top, tap to open/close ----------
+   Every card starts closed on every visit, so the page always looks neat.
+   (Open/closed is no longer remembered.) */
 (() => {
-  const saved = store.get('folds') || {};
-  const DEFAULT_OPEN = { 'predict-my-time': true };
+  try { localStorage.removeItem('trp-pacer-folds'); } catch (e) {}   /* old remembered state */
   const cards = [...document.querySelectorAll('main .card')];
   const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
-  const setOpen = (c, open, keep = true) => {
+  const setOpen = (c, open) => {
     c.classList.toggle('shut', !open);
     c.querySelector('.card-tog').setAttribute('aria-expanded', open);
     c.querySelector('.card-tog').setAttribute('aria-label', (open ? 'Close ' : 'Open ') + c.dataset.title);
-    if (keep) { saved[c.dataset.fold] = open; store.set('folds', saved); }
   };
   cards.forEach((c, i) => {
     const h = c.querySelector('h2'); if (!h) return;
@@ -788,7 +788,7 @@ $('ch-list').addEventListener('click', e => {
     top.prepend(h);
     c.append(top, body);
     top.addEventListener('click', e => { if (e.target.closest('a,input,select')) return; setOpen(c, c.classList.contains('shut')); });
-    setOpen(c, key in saved ? saved[key] : !!DEFAULT_OPEN[key], false);
+    setOpen(c, false);
   });
   window.openCard = el => { const c = el && el.closest && el.closest('.card'); if (c && c.classList.contains('shut')) setOpen(c, true); };
   if ($('fold-all')) $('fold-all').addEventListener('click', e => { const b = e.target.closest('[data-fold]'); if (!b) return; cards.forEach(c => c.dataset.fold && setOpen(c, b.dataset.fold === 'open')); });
