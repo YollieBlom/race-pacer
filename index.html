@@ -242,6 +242,15 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 @media print{body *{visibility:hidden}#band-print,#band-print *{visibility:visible}#band-print{position:absolute;left:0;top:0;width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
 </style>
+<!-- SPEED: start fetching the login code while the page loads (account.js from the main site) -->
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://securetoken.googleapis.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js">
+<link rel="modulepreload" href="https://runnersplayground.com/account.js">
 </head>
 <body>
 <nav class="trp-nav" aria-label="Runners Playground"><div class="in">
