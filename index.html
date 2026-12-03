@@ -44,6 +44,27 @@ button,input,select{font:inherit;color:inherit}
 .trp-links a:hover{background:var(--tq-l)}
 .trp-links a[aria-current=page]{background:var(--ye);border:2px solid var(--ink);padding:7px 10px}
 @media(max-width:560px){.trp-logo span{display:none}.trp-nav .in{gap:6px;padding:8px 10px}.trp-links{font-size:14px}.trp-links a{padding:8px 9px}.trp-links .wide-only{display:none}.trp-nav .acct-btn{min-height:40px}.trp-nav .acct-btn i{width:28px;height:28px}}
+/* same menu, footer and bottom bar as runnersplayground.com */
+.trp-nav .in > .trp-links{margin-left:auto}
+.trp-nav .acct-btn{order:2}
+.trp-sup{order:3;display:inline-flex;align-items:center;min-height:40px;padding:8px 18px;border:var(--line);border-radius:999px;background:var(--pk);font:800 15px 'Nunito',sans-serif;text-decoration:none;color:var(--ink);box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.trp-sup:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.site-foot{background:var(--ink);color:#fff;margin-top:24px}
+.site-foot .in{max-width:1240px;margin:0 auto;padding:28px 16px}
+.site-foot a,.site-foot .wipe{color:#fff}
+.site-foot p{margin:12px 0 0;font-size:14px;color:#CFE3F2}
+.tabbar{display:none}
+@media(max-width:900px){
+ .trp-links{display:none}
+ .trp-nav .in{justify-content:flex-start}
+ .trp-nav .acct-btn{margin-left:auto}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+ .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:16px;text-decoration:none;color:var(--slate);font:800 13px 'Nunito',sans-serif}
+ .tabbar a[aria-current=page]{background:var(--tq);color:var(--ink);border:2px solid var(--ink)}
+ body{padding-bottom:84px}
+ .toast{bottom:96px}
+}
+@media(max-width:560px){.trp-sup{min-height:44px;padding:8px 14px}}
 /* race header */
 .race{background:var(--tq);border-bottom:var(--line)}
 .race .in{max-width:1240px;margin:0 auto;padding:20px 16px 22px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:end}
@@ -256,12 +277,13 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 <nav class="trp-nav" aria-label="Runners Playground"><div class="in">
  <a class="trp-logo" id="home-link" href="https://runnersplayground.com/" aria-label="The Runners Playground home"><svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="9" width="38" height="26" rx="13" fill="none" stroke="#2EC4B6" stroke-width="5"/><rect x="11" y="16" width="22" height="12" rx="6" fill="#FFD23F" stroke="#0F2236" stroke-width="2.5"/><circle cx="34" cy="10" r="5" fill="#FF5C8A" stroke="#0F2236" stroke-width="2.5"/></svg><span>The Runners <b>Playground</b></span></a>
  <div class="trp-links">
-  <a class="wide-only" href="https://runnersplayground.com/">Home</a>
-  <a href="https://runnersplayground.com/#tools">Tools</a>
+  <a href="https://runnersplayground.com/#home">Home</a>
+  <a href="https://runnersplayground.com/#tools" aria-current="page">Tools</a>
   <a href="https://runnersplayground.com/#diary">Diary</a>
-  <a href="./" aria-current="page">Race Pacers</a>
-  <a class="wide-only" href="https://runnersplayground.com/#play">Play</a>
+  <a href="https://runnersplayground.com/#play">Play</a>
+  <a href="https://runnersplayground.com/#tips">Tips</a>
  </div>
+ <a class="trp-sup" href="https://runnersplayground.com/#support">💛 Support</a>
 </div></nav>
 
 <header class="race">
@@ -509,7 +531,17 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    </form>
   </div>
 </main>
-<footer style="max-width:1240px;margin:0 auto;padding:0 16px 32px;font-size:14px;color:#3D4F63">© 2026 The Runners Playground. All rights reserved. · <a href="https://runnersplayground.com/privacy.html">Privacy policy</a> · <button type="button" class="wipe" id="wipe">Delete my pacer data</button></footer>
+<footer class="site-foot"><div class="in">
+ <span style="font:700 22px 'Fredoka',sans-serif">The Runners <span style="color:var(--pk)">Playground</span></span>
+ <p>© 2026 The Runners Playground. All rights reserved. · <a href="https://runnersplayground.com/privacy.html">Privacy policy</a> · <button type="button" class="wipe" id="wipe">Delete my pacer data</button></p>
+</div></footer>
+<nav class="tabbar" aria-label="Pages">
+ <a href="https://runnersplayground.com/#home"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></a>
+ <a href="https://runnersplayground.com/#tools" aria-current="page"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M15 12v4"/></svg><span>Tools</span></a>
+ <a href="https://runnersplayground.com/#diary"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Diary</span></a>
+ <a href="https://runnersplayground.com/#play"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg><span>Play</span></a>
+ <a href="https://runnersplayground.com/#tips"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Tips</span></a>
+</nav>
 
 <!-- share modal -->
 <div class="modal" id="mo-share" role="dialog" aria-modal="true" aria-labelledby="mo-share-h"><div class="box">
