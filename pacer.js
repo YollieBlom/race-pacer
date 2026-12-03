@@ -400,7 +400,7 @@ const setupBoardForm = () => {
   $('f-done').hidden = true; fillFormGroups();
   if (!$('f-sex').dataset.set) { $('f-sex').value = store.get('mysex') || ''; $('f-age').value = store.get('myage') || ''; $('f-sex').dataset.set = 1; }
   const done = isDone(S.race);
-  $('lb-title').textContent = done ? 'Ran this race? Add your result' : 'Lock in your goal & join the leaderboard';
+  $('lb-title').textContent = done ? 'Ran this race? Add your result' : 'Show me on the leaderboard';
   $('f-actual').hidden = !done; $('f-cal').hidden = done;
   $('f-go').textContent = done ? 'Add my result' : 'Add my goal';
 };
@@ -823,4 +823,57 @@ const boot = () => {
   setupRace(race.id, dist.key);
 };
 boot();
+/* ---------- quick answer: "Your time in 30 seconds" ----------
+   For new visitors with no diary runs: one recent race (or a goal time) gives this race's
+   predicted time straight away, using the same maths as "Predict from my Run Diary",
+   and sets it as the goal so the km splits are ready below. Remembered on this phone. */
+(() => {
+  if (!$('quick')) return;
+  const Q = Object.assign({ mode: 'recent', km: 5, t: '', goals: {} }, store.get('quick') || {});
+  const rk = () => $('race-sel').value + '|' + (S.dist && S.dist.key || '');
+  const fill = () => { $('qk-t').value = Q.mode === 'goal' ? (Q.goals[rk()] || '') : Q.t; };
+  const paint = () => {
+    document.querySelectorAll('[data-qk]').forEach(b => { const on = b.dataset.qk === Q.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('.qk-dist [data-km]').forEach(b => b.classList.toggle('on', +b.dataset.km === Q.km));
+    $('qk-recent').hidden = Q.mode !== 'recent'; $('qk-goal').hidden = Q.mode !== 'goal';
+    $('qk-t').placeholder = Q.mode === 'goal' ? 'e.g. 55:00 or 2:10:00' : 'e.g. 28:30 or 1:55:00';
+  };
+  const run = (quiet) => {
+    const t = readTime($('qk-t').value), err = $('qk-err');
+    err.textContent = '';
+    if (!t) { if (!quiet) err.textContent = 'Type a time like 28:30 (minutes:seconds) or 1:55:00 (hours:minutes:seconds).'; $('qk-out').hidden = true; return; }
+    if (!R) return;
+    let fin;
+    if (Q.mode === 'goal') {
+      fin = t;
+      $('qk-lab').textContent = 'Your goal for ' + S.dist.label;
+      $('qk-sub').textContent = fmtPace(fin / km()) + ' /km on average. Your km splits are ready below.';
+    } else {
+      const pace = t / Q.km;
+      if (pace < 150 || pace > 1080) { if (!quiet) err.textContent = 'That time looks off for ' + Q.km + ' km. Check the hours and minutes.'; $('qk-out').hidden = true; return; }
+      const keep = P.runs, keepOn = P.on;
+      P.runs = [{ d: String(Q.km), t: $('qk-t').value, e: 'race' }]; P.on = true;
+      showPred(); fin = P.res;
+      P.runs = keep; P.on = keepOn; if (!keepOn) $('pr-out').hidden = true;
+      if (!fin) return;
+      $('qk-lab').textContent = 'Your predicted ' + S.dist.label + ' time';
+      $('qk-sub').textContent = fmtPace(fin / km()) + ' /km' + (S.dist.estimated ? ' · course hills not mapped yet' : ' · this course\'s hills included') + (S.wx ? ' · race-morning heat included' : '') + '. Set as your goal: your km splits are ready below.';
+    }
+    $('qk-time').textContent = fmtDur(fin);
+    $('qk-out').hidden = false;
+    setGoal(fin);
+    if (Q.mode === 'goal') Q.goals[rk()] = $('qk-t').value; else Q.t = $('qk-t').value;
+    store.set('quick', Q);
+  };
+  document.querySelector('.qk-tabs').addEventListener('click', e => { const b = e.target.closest('[data-qk]'); if (!b) return; Q.mode = b.dataset.qk; paint(); fill(); $('qk-out').hidden = true; if ($('qk-t').value) run(true); $('qk-t').focus(); });
+  document.querySelector('.qk-dist').addEventListener('click', e => { const b = e.target.closest('[data-km]'); if (!b) return; Q.km = +b.dataset.km; paint(); if ($('qk-t').value) run(true); });
+  $('qk-go').addEventListener('click', () => run(false));
+  $('qk-t').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(false); } });
+  // another race or distance picked: work it out again
+  const again = () => setTimeout(() => { fill(); if ($('qk-t').value) run(true); else $('qk-out').hidden = true; }, 60);
+  $('race-sel').addEventListener('change', again);
+  $('dist-seg').addEventListener('click', again);
+  paint();
+  setTimeout(() => { if (Q.mode === 'goal' && !Q.goals[rk()] && Q.t) { Q.mode = 'recent'; paint(); } fill(); if ($('qk-t').value) run(true); }, 300);
+})();
 }

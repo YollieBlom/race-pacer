@@ -16,7 +16,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: playful race-day coach — bright, chunky, encouraging
    IDEA: a race bib + wrist band: the plan you pin on and run with
@@ -143,6 +145,23 @@ main{max-width:1240px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-dir
 .card{background:#fff;border:2px solid var(--ink);border-radius:20px;padding:16px;box-shadow:0 4px 0 var(--ink)}
 .card+.card{margin-top:0}
 .card h2{font-size:24px;margin-bottom:12px}
+/* quick answer at the top */
+#quick h2{font:700 26px/1.1 'Fredoka',sans-serif;margin:0 0 12px}
+#quick{padding:20px;border:var(--line);border-radius:24px;background:#fff;box-shadow:6px 6px 0 var(--ink);max-width:640px;margin:16px auto 0}
+.qk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.qk-tabs button,.qk-dist button{min-height:44px;padding:8px 14px;border:2px solid var(--ink);border-radius:999px;background:#fff;font:800 15px 'Nunito',sans-serif;color:var(--ink);cursor:pointer}
+.qk-tabs button.on,.qk-dist button.on{background:var(--ink);color:#fff}
+.qk-dist{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.qk-dist button{min-height:40px;padding:6px 12px;font-size:14px}
+.qk-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.qk-row input{flex:1 1 160px;min-height:52px;font-size:20px;font-weight:800;padding:8px 14px;border:var(--line);border-radius:14px}
+.qk-err{min-height:0;margin:8px 0 0;color:var(--pk-d);font-weight:800}
+.qk-out{margin-top:14px;padding:16px;border:var(--line);border-radius:18px;background:var(--ye)}
+.qk-out span{display:block;font-weight:800}
+.qk-out b{display:block;font:700 44px/1.05 'Fredoka',sans-serif;margin:4px 0}
+.qk-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.trp-here{display:none;font:700 17px 'Fredoka',sans-serif;font-style:normal;white-space:nowrap}
+@media(max-width:560px){.trp-here{display:inline}#quick{margin:14px 12px 0;padding:16px}}
 /* fold-away cards */
 .card-top{display:flex;align-items:center;gap:10px;cursor:pointer;margin:-4px 0 12px;user-select:none}
 .card-top h2{flex:1;margin:0}
@@ -276,6 +295,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 <body>
 <nav class="trp-nav" aria-label="Runners Playground"><div class="in">
  <a class="trp-logo" id="home-link" href="https://runnersplayground.com/" aria-label="The Runners Playground home"><svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="9" width="38" height="26" rx="13" fill="none" stroke="#2EC4B6" stroke-width="5"/><rect x="11" y="16" width="22" height="12" rx="6" fill="#FFD23F" stroke="#0F2236" stroke-width="2.5"/><circle cx="34" cy="10" r="5" fill="#FF5C8A" stroke="#0F2236" stroke-width="2.5"/></svg><span>The Runners <b>Playground</b></span></a>
+ <em class="trp-here">Race pacer</em>
  <div class="trp-links">
   <a href="https://runnersplayground.com/#home">Home</a>
   <a href="https://runnersplayground.com/#tools" aria-current="page">Tools</a>
@@ -304,11 +324,37 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 </header>
 <div class="notice" id="r-notice" hidden><div></div></div>
 <main>
+ <section class="quick" id="quick" aria-labelledby="qk-h">
+  <h2 id="qk-h">Your time in 30 seconds ⏱️</h2>
+  <div class="qk-tabs" role="group" aria-label="What do you know?">
+   <button type="button" class="on" data-qk="recent" aria-pressed="true">I've run a race lately</button>
+   <button type="button" data-qk="goal" aria-pressed="false">I know my goal time</button>
+  </div>
+  <div id="qk-recent">
+   <span class="label">My last race or time trial was</span>
+   <div class="qk-dist" role="group" aria-label="Distance of your last race">
+    <button type="button" data-km="4">4 km</button><button type="button" data-km="5" class="on">5 km</button><button type="button" data-km="8">8 km</button><button type="button" data-km="10">10 km</button><button type="button" data-km="21.1">21.1 km</button><button type="button" data-km="42.2">42.2 km</button>
+   </div>
+   <label class="label" for="qk-t">and I finished in</label>
+  </div>
+  <div id="qk-goal" hidden><label class="label" for="qk-t">My goal finish time</label></div>
+  <div class="qk-row">
+   <input id="qk-t" class="plain" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 28:30 or 1:55:00">
+   <button type="button" class="btn pk" id="qk-go">Show my time</button>
+  </div>
+  <p class="qk-err" id="qk-err" aria-live="polite"></p>
+  <div class="qk-out" id="qk-out" hidden aria-live="polite">
+   <span id="qk-lab">Your predicted time</span>
+   <b id="qk-time" class="num">–</b>
+   <span id="qk-sub"></span>
+   <div class="qk-btns"><a class="btn dark sm" href="#p-splits" id="qk-splits">See my km splits</a><a class="btn sm ye" href="#p-share">Save or print my plan</a></div>
+  </div>
+ </section>
  <section class="stepg" id="g-plan" aria-labelledby="g-plan-h">
-  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">1</span><div><h2 id="g-plan-h">Plan your race</h2><p>Start here: it takes about 2 minutes</p></div></div>
+  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">1</span><div><h2 id="g-plan-h">Plan your race</h2><p>Fine-tune your goal and pacing</p></div></div>
   <div class="stepg-grid">
   <div class="card" id="pr-card">
-   <h2>Predict my time <span class="pill pk" style="font-size:12px;vertical-align:middle">New</span></h2>
+   <h2>Predict from my Run Diary</h2>
    <p class="muted" style="margin:0">One tap: we use your recent runs from your <a href="https://runnersplayground.com/#diary">Run Diary</a> to predict your time for <b id="pr-race">this race</b>, including its hills and the race-morning heat.</p>
    <div class="row" style="margin-top:12px">
     <button type="button" class="btn sm ye" id="pr-diary" hidden>📓 Use my diary runs</button>
@@ -328,7 +374,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    </div>
   </div>
   <div class="card">
-   <h2>Your goal</h2>
+   <h2>Set or change my goal time</h2>
    <span class="label">Finish time</span>
    <div class="hms">
     <div><div class="step"><button type="button" data-st="h" data-d="-1" aria-label="Hour down">−</button><input id="g-h" inputmode="numeric" aria-label="Hours"><button type="button" data-st="h" data-d="1" aria-label="Hour up">+</button></div><span>hours</span></div>
@@ -360,7 +406,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    <p class="muted" id="tp-go-txt" hidden style="margin:8px 0 0;font-size:14px;font-weight:700">Get a free day-by-day plan to this goal from your training partner.</p>
   </div>
   <div class="card">
-   <h2>Pacing strategy</h2>
+   <h2>How to spread my effort</h2>
    <div class="chips" id="strat-chips">
     <button type="button" class="chip" data-strat="effort">Even effort</button>
     <button type="button" class="chip" data-strat="flat">Even pace</button>
@@ -382,8 +428,8 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  <section class="stepg ye" id="g-race" aria-labelledby="g-race-h">
   <div class="stepg-h"><span class="stepg-n" aria-hidden="true">2</span><div><h2 id="g-race-h">Race day</h2><p>Your plan for the road</p></div></div>
   <div class="stepg-grid">
-  <div class="card wide">
-   <h2>Km splits <span class="pill ink" id="sp-chip" style="font-size:13px;vertical-align:middle">–</span></h2>
+  <div class="card wide" id="p-splits">
+   <h2>My km splits <span class="pill ink" id="sp-chip" style="font-size:13px;vertical-align:middle">–</span></h2>
    <div class="scroll">
     <table>
      <thead><tr><th>Km</th><th>Section</th><th>Grade</th><th>Pace</th><th class="hide-sm">vs avg</th><th>Clock</th><th class="hide-sm">Time of day</th><th class="hide-sm">Effort</th><th class="hide-sm">Cadence</th><th class="hide-sm">Quads</th></tr></thead>
@@ -393,7 +439,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    <p class="muted">Tap a km to see it on the course.</p>
   </div>
   <div class="card wide">
-   <h2>Course profile</h2>
+   <h2>Hills on the course</h2>
    <div class="kpis">
     <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
     <div class="kpi"><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
@@ -424,8 +470,8 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    </div>
    <div class="banner" id="banner"></div>
   </div>
-  <div class="card">
-   <h2>Take it with you</h2>
+  <div class="card" id="p-share">
+   <h2>Save or print my plan</h2>
    <div class="row">
     <button type="button" class="btn wa" id="b-share">Share to WhatsApp</button>
     <button type="button" class="btn ye" id="b-band">Wrist band</button>
@@ -440,7 +486,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
   <div class="stepg-h"><span class="stepg-n" aria-hidden="true">3</span><div><h2 id="g-join-h">Join in</h2><p>Add your goal and see who else is running</p></div></div>
   <div class="stepg-grid">
   <div class="card">
-   <h2 id="lb-title">Lock in your goal &amp; join the leaderboard</h2>
+   <h2 id="lb-title">Show me on the leaderboard</h2>
    <div id="lb-off" hidden><p style="margin:0" id="lb-off-msg"></p></div>
    <div class="lb-grid" id="lb-on">
     <form id="goal-form">
@@ -608,7 +654,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 </div>
 <script src="races.js"></script>
 <script src="races-calendar.js"></script>
-<script src="pacer.js"></script>
+<script src="pacer.js?v=20261203a"></script>
 <!-- member login: the same code and settings as the main site -->
 <script src="https://runnersplayground.com/firebase-config.js"></script>
 <script type="module" src="https://runnersplayground.com/account.js"></script>
