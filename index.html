@@ -183,6 +183,11 @@ main{max-width:1240px;margin:0 auto;padding:18px 14px 40px;display:flex;flex-dir
 .combo-list li[data-v=""]{color:var(--slate);font-style:italic}
 .combo-list li[data-v="__new"]{color:var(--pk-d);font-weight:800}
 .combo-list li.none{color:var(--slate);cursor:default;font-weight:600}
+details.more{margin-top:14px;border:2px dashed var(--ink);border-radius:16px;padding:10px 14px;background:#fff}
+details.more>summary{cursor:pointer;font-weight:900;list-style:none}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:" ▾"}
+details.more[open]>summary::after{content:" ▴"}
 select.pick{width:100%;min-height:44px;padding:8px 12px;border:var(--line);border-radius:14px;background:#fff;font-weight:700;font-size:16px}
 .two{display:grid;gap:0 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
 .newgrp{margin-top:10px;padding:12px;border:2px dashed var(--ink);border-radius:14px;background:var(--ye-l)}
@@ -426,12 +431,15 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <button type="button" class="chip" data-strat="bank">Bank time downhill</button>
    </div>
    <p class="muted" id="strat-help" style="margin:10px 0 0"></p>
+   <details class="more">
+    <summary>⚙️ More settings: weight, cadence, pace bus name</summary>
    <label class="label" for="mass">Your weight <span id="mass-v" class="num"></span></label>
    <input type="range" id="mass" min="40" max="120" step="1">
    <label class="label" for="cad">Your normal cadence <span id="cad-v" class="num"></span></label>
    <input type="range" id="cad" min="150" max="200" step="1">
    <label class="label" for="bus">Runner or pace bus name (for sharing)</label>
    <input type="text" id="bus" maxlength="40" placeholder="e.g. Sub-55 bus">
+   </details>
   </div>
  </div>
  </section>
@@ -453,7 +461,24 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    <h2>Hills on the course</h2>
    <div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Course elevation profile coloured by gradient"></canvas></div>
    <div class="legend"><span><i style="background:#0B9488"></i>downhill</span><span><i style="background:#0F2236"></i>flat</span><span><i style="background:#FF5C8A"></i>uphill</span><span><i style="background:#FFD23F;border:1px solid #0F2236"></i>you are here</span></div>
-   <div class="chart-head" style="margin-top:12px">
+   <label class="label" for="scrub">Move along the course</label>
+   <input type="range" id="scrub" min="0" max="219" value="0">
+   <div class="kpis" style="margin-top:14px">
+    <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
+    <div class="kpi"><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
+    <div class="kpi hl"><b id="k-heat" class="num">–</b><span id="k-heat2">race-morning weather</span></div>
+   </div>
+   <div class="tele">
+    <div><b id="t-km" class="num">–</b><span>where</span></div>
+    <div><b id="t-grade" class="num">–</b><span>gradient</span></div>
+    <div><b id="t-pace" class="num">–</b><span>planned pace</span></div>
+    <div><b id="t-wx" class="num">–</b><span>weather then</span></div>
+   </div>
+   <div class="banner" id="banner"></div>
+   <details class="more">
+    <summary>📊 For the stats lovers</summary>
+    <p class="muted" style="margin:8px 0 0">Reshape the hills to test a "what if", watch a ghost pacer run your plan, and see how hard the course is on your legs.</p>
+   <div class="chart-head" style="margin-top:10px">
     <div class="row">
      <div class="seg sm" role="group" aria-label="Chart mode">
       <button type="button" id="m-inspect" aria-pressed="true">Inspect</button>
@@ -463,23 +488,14 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
      <button type="button" class="btn sm" id="b-reset">Reset</button>
     </div>
    </div>
-   <label class="label" for="scrub">Move along the course</label>
-   <input type="range" id="scrub" min="0" max="219" value="0">
-   <div class="kpis" style="margin-top:14px">
-    <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
-    <div class="kpi"><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
+    <div class="kpis" style="margin-top:12px">
     <div class="kpi"><b id="k-quad" class="num">–</b><span id="k-quad2">quad load</span></div>
     <div class="kpi"><b id="k-cal" class="num">–</b><span>energy</span></div>
-    <div class="kpi hl"><b id="k-heat" class="num">–</b><span id="k-heat2">race-morning weather</span></div>
-   </div>
-   <div class="tele">
-    <div><b id="t-km" class="num">–</b><span>where</span></div>
-    <div><b id="t-grade" class="num">–</b><span>gradient</span></div>
-    <div><b id="t-pace" class="num">–</b><span>planned pace</span></div>
+    </div>
+    <div class="tele">
     <div><b id="t-bio" class="num">–</b><span>cadence · stride</span></div>
-    <div><b id="t-wx" class="num">–</b><span>weather then</span></div>
-   </div>
-   <div class="banner" id="banner"></div>
+    </div>
+   </details>
   </div>
   <div class="card" id="p-share">
    <h2>Save or print my plan</h2>
