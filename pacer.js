@@ -393,6 +393,53 @@ const fillGroupSelect = (sel, want, extra) => {
   if (sel.id === 'f-club') opts.push(['__new', '➕ My group isn\'t listed']);
   sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('');
   sel.value = opts.some(o => o[0] === want) ? want : '';
+  comboFor(sel).sync();
+};
+/* type-to-find for the club dropdowns: a search box that filters the list as you type.
+   The real <select> stays (hidden) underneath, so everything else keeps reading its value. */
+const COMBO = {};
+const comboFor = sel => {
+  if (COMBO[sel.id]) return COMBO[sel.id];
+  const wrap = document.createElement('div'); wrap.className = 'combo';
+  const inp = document.createElement('input'); inp.type = 'search'; inp.className = 'combo-in'; inp.autocomplete = 'off';
+  inp.placeholder = 'Start typing your club, e.g. Legogote'; inp.setAttribute('role', 'combobox'); inp.setAttribute('aria-expanded', 'false');
+  const list = document.createElement('ul'); list.className = 'combo-list'; list.id = sel.id + '-list'; list.setAttribute('role', 'listbox'); list.hidden = true;
+  inp.setAttribute('aria-controls', list.id);
+  sel.parentNode.insertBefore(wrap, sel); wrap.append(inp, list, sel); sel.hidden = true; sel.tabIndex = -1;
+  const lab = document.querySelector('label[for="' + sel.id + '"]'); if (lab) { inp.id = sel.id + '-q'; lab.htmlFor = inp.id; }
+  const opts = () => [...sel.options].map(o => ({ v: o.value, l: o.textContent }));
+  const labelOf = v => { const o = opts().find(x => x.v === v); return o && v ? o.l : ''; };
+  const pick = v => { sel.value = v; inp.value = labelOf(v); close(); sel.dispatchEvent(new Event('change', { bubbles: true })); };
+  const close = () => { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
+  let hi = 0;
+  const show = () => {
+    const q = norm(inp.value).trim(), words = q.split(/\s+/).filter(Boolean);
+    const all = opts(), special = all.filter(o => o.v === '' || o.v === '__new');
+    const hits = all.filter(o => o.v && o.v !== '__new' && words.every(w => norm(o.l).includes(w)))
+      .sort((a, b) => (norm(b.l).startsWith(q) - norm(a.l).startsWith(q)) || a.l.localeCompare(b.l)).slice(0, 8);
+    const rows = (q ? hits : all.filter(o => o.v && o.v !== '__new').slice(0, 8)).concat(special.filter(o => o.v === '__new' || !q));
+    hi = Math.min(hi, rows.length - 1);
+    list.innerHTML = rows.length ? rows.map((o, i) => `<li role="option" data-v="${esc(o.v)}" aria-selected="${i === hi}">${esc(o.l)}</li>`).join('')
+      + (q && !hits.length ? '<li class="none">No club by that name yet</li>' : '') : '';
+    list.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  };
+  inp.addEventListener('input', () => { hi = 0; show(); });
+  inp.addEventListener('focus', () => { inp.select(); show(); });
+  inp.addEventListener('keydown', e => {
+    const items = [...list.querySelectorAll('li[data-v]')];
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (list.hidden) show(); hi = (hi + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % Math.max(1, items.length); items.forEach((li, i) => li.setAttribute('aria-selected', i === hi)); }
+    else if (e.key === 'Enter') { if (!list.hidden && items[hi]) { e.preventDefault(); pick(items[hi].dataset.v); } }
+    else if (e.key === 'Escape') { close(); inp.value = labelOf(sel.value); }
+  });
+  list.addEventListener('mousedown', e => e.preventDefault());           /* keep focus while tapping a row */
+  list.addEventListener('click', e => { const li = e.target.closest('li[data-v]'); if (li) pick(li.dataset.v); });
+  inp.addEventListener('blur', () => setTimeout(() => {
+    close();
+    if (!inp.value.trim()) { if (sel.value && sel.value !== '__new') pick(''); return; }
+    const exact = opts().find(o => o.v && norm(o.l) === norm(inp.value).trim());
+    if (exact) { if (exact.v !== sel.value) pick(exact.v); else inp.value = exact.l; } else inp.value = labelOf(sel.value);
+  }, 120));
+  return (COMBO[sel.id] = { sync: () => { inp.value = labelOf(sel.value); } });
 };
 const fillFormGroups = () => { const sel = $('f-club'); fillGroupSelect(sel, sel.dataset.want != null ? sel.dataset.want : (store.get('myclub') || '')); $('f-newgrp').hidden = sel.value !== '__new'; };
 $('f-club').addEventListener('change', e => { e.target.dataset.want = e.target.value; $('f-newgrp').hidden = e.target.value !== '__new'; if (e.target.value === '__new') $('f-ng-name').focus(); });
@@ -604,11 +651,15 @@ window.addEventListener('trp-auth', async e => {
 /* ---------- personal race prediction ----------
    Runner enters recent runs: distance, time, effort, optional climb.
    1. Each run becomes a flat-road race effort (climb removed, easy runs scaled up to race effort).
-   2. Riegel's formula stretches it to this race's distance: T2 = T1 × (D2 / D1)^1.06
+   2. Riegel's formula stretches it to this race's distance, but the slow-down grows with distance
+      (real club runners fade more than elite runners): ^1.06 up to a half, ^1.08 from half to
+      marathon, ^1.12 beyond the marathon (walk breaks, eating, the last 30 km of an ultra).
    3. Runs are blended: races & hard runs and runs close to the race distance count most.
-   4. This course's hills (the pacer's own terrain model) and the race-morning heat forecast are added. */
+   4. Long-race fitness: for races over 15 km the prediction is slowed when the longest recent run
+      or the weekly km (last 6 weeks) is short of what that distance needs (up to about +16%).
+   5. This course's hills (the pacer's own terrain model) and the race-morning heat forecast are added. */
 const EFFORT = { race: { f: 1, w: 4, name: 'Race / time trial' }, hard: { f: 0.975, w: 3, name: 'Hard' }, steady: { f: 0.93, w: 2, name: 'Steady' }, easy: { f: 0.87, w: 1, name: 'Easy' } };
-const P = { runs: store.get('runs') || [{}, {}, {}], on: false, res: null };
+const P = { runs: store.get('runs') || [{}, {}, {}], on: false, res: null, base: store.get('base') || null };
 const readTime = raw => { const v = String(raw || '').trim().replace(/[hms ]+/g, ':').replace(/:+$/, ''); if (/^\d+(\.\d+)?$/.test(v)) return +v * 60; return parseT(v); };
 /* Runs come only from the Run Diary (no typing here). The runs used are shown as small chips. */
 const validRuns = () => P.runs.filter(r => parseFloat(String(r.d || '').replace(',', '.')) > 0 && readTime(r.t));
@@ -616,6 +667,34 @@ function drawRuns() {
   const list = validRuns();
   $('pr-runs').innerHTML = list.length ? '<span class="muted" style="font-weight:800;font-size:14px">Using:</span>' + list.map(r => `<span class="pr-chip">${esc(r.d)} km · ${esc(r.t)}${r.e && r.e !== 'steady' ? ' · ' + esc(EFFORT[r.e] ? EFFORT[r.e].name.split(' ')[0] : r.e) : ''}</span>`).join('') : '';
   $('pr-runs').hidden = !list.length;
+}
+/* time ratio for stretching a run of d km to D km, with the slow-down growing per distance band */
+const STRETCH = [[0, 1.06], [21.1, 1.08], [42.2, 1.12]];
+function stretch(d, D) {
+  if (D <= d) return Math.pow(D / d, 1.06);
+  let f = 1, a = d;
+  STRETCH.forEach(([from, k], i) => {
+    const to = i + 1 < STRETCH.length ? STRETCH[i + 1][0] : Infinity;
+    const lo = Math.max(a, from), hi = Math.min(D, to);
+    if (hi > lo) { f *= Math.pow(hi / lo, k); }
+  });
+  return f;
+}
+/* long-race fitness from the last 6 weeks: longest run and average weekly km */
+function baseFit(list) {
+  const now = Date.now(), runs = (list || []).filter(r => r.km > 0 && (now - new Date(r.d + 'T12:00:00')) / 864e5 <= 42);
+  if (!runs.length) return null;
+  const first = runs.reduce((a, r) => r.d < a ? r.d : a, runs[0].d);
+  const weeks = Math.min(6, Math.max(2, (now - new Date(first + 'T12:00:00')) / (7 * 864e5)));
+  return { longest: Math.max(...runs.map(r => r.km)), weekly: runs.reduce((a, r) => a + r.km, 0) / weeks };
+}
+function fitCost(D, b) {
+  if (!b || D < 15) return null;
+  const longNeed = D <= 42.2 ? Math.min(32, D * 0.75) : Math.min(50, 32 + (D - 42.2) * 0.4);
+  const weekNeed = D <= 25 ? 25 : D <= 42.2 ? 25 + (D - 25) * 1.45 : Math.min(80, 50 + (D - 42.2) * 0.6);
+  const scale = D < 25 ? (D - 15) / 10 : 1;
+  const pLong = 0.10 * Math.max(0, 1 - b.longest / longNeed), pWeek = 0.06 * Math.max(0, 1 - b.weekly / weekNeed);
+  return { pct: (pLong + pWeek) * scale * 100, longNeed, weekNeed };
 }
 function predictFlat() {
   const D = S.dist.km, out = [];
@@ -625,14 +704,16 @@ function predictFlat() {
     const pace = t / d; if (pace < 150 || pace > 1080) return;          // between 2:30 and 18:00 per km
     const climb = Math.max(0, Math.min(2000, parseFloat(r.c) || 0));
     const flat = Math.max(t * 0.85, t - climb * 0.5);                   // about 50 s per 100 m of climbing
-    const pred = flat * e.f * Math.pow(D / d, 1.06);
-    out.push({ pred, w: e.w / (1 + Math.abs(Math.log(D / d))), hard: e.w >= 3 });
+    const pred = flat * e.f * stretch(d, D);
+    out.push({ pred, w: e.w / (1 + Math.abs(Math.log(D / d))) / (D / d > 8 ? 2 : 1), hard: e.w >= 3 });
   });
   if (!out.length) return null;
   const W = out.reduce((a, x) => a + x.w, 0), mu = out.reduce((a, x) => a + x.w * Math.log(x.pred), 0) / W;
   const sd = Math.sqrt(out.reduce((a, x) => a + x.w * (Math.log(x.pred) - mu) ** 2, 0) / W);
-  const band = Math.min(0.1, Math.max(out.some(x => x.hard) ? 0.025 : 0.05, sd));
-  return { flat: Math.exp(mu), band, n: out.length };
+  const far = Math.max(0, Math.log(D / Math.max(...P.runs.map(r => parseFloat(String(r.d || '').replace(',', '.')) || 0))) / Math.log(8));
+  const band = Math.min(0.14, Math.max(out.some(x => x.hard) ? 0.025 : 0.05, sd) + 0.03 * far);
+  const fit = fitCost(D, P.base);
+  return { flat: Math.exp(mu) * (1 + (fit ? fit.pct : 0) / 100), band, n: out.length, fit };
 }
 function showPred() {
   if (!P.on || !R) return;
@@ -647,6 +728,10 @@ function showPred() {
   $('pr-final').textContent = fmtDur(fin);
   $('pr-range').textContent = 'Likely between ' + fmtDur(fin * (1 - f.band)) + ' and ' + fmtDur(fin * (1 + f.band)) + ' · ' + fmtPace(fin / km()) + ' /km · from ' + f.n + (f.n === 1 ? ' run' : ' runs');
   $('pr-flat').textContent = fmtDur(f.flat);
+  $('pr-fit').innerHTML = !f.fit ? '' : f.fit.pct < 0.5
+    ? '💪 Your recent long runs and weekly km are ready for ' + esc(S.dist.label) + ': no slow-down added.'
+    : '🐢 <b>+' + f.fit.pct.toFixed(1) + '%</b> added for long-race fitness. Last 6 weeks: longest run ' + Math.round(P.base.longest) + ' km (aim for about ' + Math.round(f.fit.longNeed) + '), about ' + Math.round(P.base.weekly) + ' km a week (aim for about ' + Math.round(f.fit.weekNeed) + '). It drops as your long runs grow.';
+  $('pr-fit').hidden = !f.fit;
   const dh = course - f.flat;
   $('pr-hill').textContent = fmtDur(course);
   $('pr-hill2').textContent = S.dist.estimated ? 'course hills not mapped yet' : 'with this course\'s hills (' + (dh >= 0 ? '+' : '−') + fmtDur(Math.abs(dh)) + ')';
@@ -679,6 +764,7 @@ $('pr-quest').addEventListener('click', async () => {
   try {
     const j = await questRuns();
     const D = S.dist.km, now = Date.now();
+    P.base = baseFit(j.runs || []); store.set('base', P.base);
     const pick = (j.runs || []).map(r => {
       const age = Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5);
       return { ...r, score: (EFFORT[r.e] || EFFORT.steady).w / (1 + Math.abs(Math.log(D / r.km))) * (1 - age / 84) };
@@ -704,7 +790,9 @@ $('pr-diary').addEventListener('click', async () => {
   $('pr-err').textContent = ''; info.textContent = 'Looking for your diary runs…'; btn.disabled = true;
   try {
     const D = S.dist.km, now = Date.now();
-    const pick = (await acct().runs()).map(r => ({ d: String(r.date || ''), km: parseFloat(r.km), t: +r.secs, e: r.effort || '' })).filter(r => {
+    const all = (await acct().runs()).map(r => ({ d: String(r.date || ''), km: parseFloat(r.km), t: +r.secs, e: r.effort || '' }));
+    P.base = baseFit(all); store.set('base', P.base);
+    const pick = all.filter(r => {
       const age = (now - new Date(r.d + 'T12:00:00')) / 864e5;
       return r.km >= 0.8 && r.km <= 60 && r.t > 0 && age >= -1 && age <= 42;
     }).map(r => ({ ...r, score: (EFFORT[r.e] || EFFORT.steady).w / (1 + Math.abs(Math.log(D / r.km))) * (1 - Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5) / 84) }))

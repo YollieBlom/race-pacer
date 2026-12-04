@@ -283,6 +283,17 @@
     });
   });
 
+  /* Big races for the home page ("big race in the next 6 weeks / 6 months").
+     1 = the famous ones, 2 = big regional races. Races not listed are picked only when
+     nothing listed falls in that window (then the longest race wins). */
+  const BIG = {
+    "comrades": 1, "two-oceans": 1, "cape100": 1, "cape-town-marathon": 1, "durban-international": 1, "johannesburg-marathon": 2,
+    "elands": 2, "jock-of-the-bushveld": 2, "loskop": 2, "kosmos": 2, "nmc-fast-race": 2, "sasol-secunda": 2, "great-east": 2,
+    "cape-peninsula": 2, "irene-new-year": 2, "bay-to-bay": 2, "akasia": 2, "johnson-crane": 2, "om-die-dam": 2, "real-gijimas": 2,
+    "wally-hayward": 2, "false-bay-50": 2, "red-hill": 2, "weskus": 2, "ethekwini-best": 2, "assegaai": 2, "utd": 2, "mut": 2, "two-oceans-half": 2
+  };
+  LIST.forEach(r => { if (BIG[r.id]) r.big = BIG[r.id]; });
+
   window.RACES = (window.RACES || []).concat(LIST.filter(r => !(window.RACES || []).some(x => x.id === r.id)));
   window.PROVINCES = { MP: "Mpumalanga", GP: "Gauteng", WC: "Western Cape", KZN: "KwaZulu-Natal", EC: "Eastern Cape", FS: "Free State", NW: "North West", NC: "Northern Cape", LP: "Limpopo" };
 })();
