@@ -451,14 +451,9 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
   </div>
   <div class="card wide">
    <h2>Hills on the course</h2>
-   <div class="kpis">
-    <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
-    <div class="kpi"><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
-    <div class="kpi"><b id="k-quad" class="num">–</b><span id="k-quad2">quad load</span></div>
-    <div class="kpi"><b id="k-cal" class="num">–</b><span>energy</span></div>
-    <div class="kpi hl"><b id="k-heat" class="num">–</b><span id="k-heat2">race-morning weather</span></div>
-   </div>
-   <div class="chart-head">
+   <div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Course elevation profile coloured by gradient"></canvas></div>
+   <div class="legend"><span><i style="background:#0B9488"></i>downhill</span><span><i style="background:#0F2236"></i>flat</span><span><i style="background:#FF5C8A"></i>uphill</span><span><i style="background:#FFD23F;border:1px solid #0F2236"></i>you are here</span></div>
+   <div class="chart-head" style="margin-top:12px">
     <div class="row">
      <div class="seg sm" role="group" aria-label="Chart mode">
       <button type="button" id="m-inspect" aria-pressed="true">Inspect</button>
@@ -468,10 +463,15 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
      <button type="button" class="btn sm" id="b-reset">Reset</button>
     </div>
    </div>
-   <div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Course elevation profile coloured by gradient"></canvas></div>
-   <div class="legend"><span><i style="background:#0B9488"></i>downhill</span><span><i style="background:#0F2236"></i>flat</span><span><i style="background:#FF5C8A"></i>uphill</span><span><i style="background:#FFD23F;border:1px solid #0F2236"></i>you are here</span></div>
    <label class="label" for="scrub">Move along the course</label>
    <input type="range" id="scrub" min="0" max="219" value="0">
+   <div class="kpis" style="margin-top:14px">
+    <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
+    <div class="kpi"><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
+    <div class="kpi"><b id="k-quad" class="num">–</b><span id="k-quad2">quad load</span></div>
+    <div class="kpi"><b id="k-cal" class="num">–</b><span>energy</span></div>
+    <div class="kpi hl"><b id="k-heat" class="num">–</b><span id="k-heat2">race-morning weather</span></div>
+   </div>
    <div class="tele">
     <div><b id="t-km" class="num">–</b><span>where</span></div>
     <div><b id="t-grade" class="num">–</b><span>gradient</span></div>
