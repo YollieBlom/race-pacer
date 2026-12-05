@@ -10,7 +10,8 @@
    race(id, name, date, province, venue, coords, distances, extra)
      province   MP GP WC KZN EC FS NW NC LP
      coords     [lat, lon] for the race-morning weather, or null
-     extra      { note, infoUrl, kind: "trail" }
+     extra      { note, infoUrl, entryUrl, kind: "trail" }
+     Entries (open / closing date / full) are set in the ENTRIES list at the bottom.
    d(km, start, extra)
      extra      { label, cutoff: "6:30", climb: 664 (metres up in total),
                   goal / goals (optional: otherwise worked out from the distance),
@@ -295,5 +296,15 @@
   LIST.forEach(r => { if (BIG[r.id]) r.big = BIG[r.id]; });
 
   window.RACES = (window.RACES || []).concat(LIST.filter(r => !(window.RACES || []).some(x => x.id === r.id)));
+
+  /* ENTRIES: the home page shows races whose entries are still open.
+     "2027-02-10" = last day to enter, "full" = sold out, "closed" = entries closed.
+     Races not listed here count as open until 3 days before race day.
+     Works for every race, including the ones in races.js (e.g. "westvaal"). */
+  const ENTRIES = {
+    "elands": "2027-02-10",
+    "comrades": "full"
+  };
+  window.RACES.forEach(r => { const e = ENTRIES[r.id]; if (!e) return; if (/^\d{4}-\d\d-\d\d$/.test(e)) r.entriesClose = e; else r.entries = e; });
   window.PROVINCES = { MP: "Mpumalanga", GP: "Gauteng", WC: "Western Cape", KZN: "KwaZulu-Natal", EC: "Eastern Cape", FS: "Free State", NW: "North West", NC: "Northern Cape", LP: "Limpopo" };
 })();
