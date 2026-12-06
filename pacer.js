@@ -295,7 +295,7 @@ const setupRace = (id, distKey) => {
     .filter(Boolean).join(' · ');
   $('dist-seg').innerHTML = S.race.distances.map(x => `<button type="button" data-dist="${esc(x.key)}" aria-pressed="${x.key === S.dist.key}">${esc(x.label)}${x.start ? ' · ' + esc(x.start) : ''}</button>`).join('');
   setupDistance();
-  loadWeather(); setupBoard(); showPred();
+  loadWeather(); setupBoard(); showPred(); paintSave();
 };
 const setupDistance = () => {
   if (!S.dist.watchKm) S.watch = false;
@@ -890,7 +890,46 @@ $('ch-list').addEventListener('click', e => {
 })();
 
 /* ---------- remember + boot ---------- */
-const saveLocal = () => store.set('last', { race: S.race.id, d: S.dist.key, goal: Math.round(S.goal), strat: S.strat, kg: S.mass, cad: S.cad, bus: S.bus, w: S.watch });
+/* ---------- saved races: "☆ Save race" → My races in the Run Diary (members, saved in their account) ---------- */
+let SAVED = new Map(), savedTimer = null;
+const savedDoc = () => ({ id: S.race.id, name: S.race.name, date: S.race.date || '', province: S.race.province || '', venue: S.race.venue || '', d: S.dist.key, label: S.dist.label, km: S.dist.km, goal: Math.round(S.goal) });
+const sameSaved = (a, b) => a && b && a.d === b.d && Math.abs((a.goal || 0) - (b.goal || 0)) < 1;
+const saveMsg = t => { const m = $('save-msg'); if (!m) return; m.textContent = t; clearTimeout(m._t); m._t = setTimeout(() => { m.textContent = ''; }, 3500); };
+function paintSave() {
+  const b = $('save-btn'); if (!b || !S.race) return;
+  const on = SAVED.has(S.race.id);
+  b.setAttribute('aria-pressed', on); b.innerHTML = on ? '★ Saved' : '☆ Save race';
+  b.title = on ? 'In My races in your Run Diary. Tap to remove.' : 'Save this race to My races in your Run Diary';
+}
+const loadSaved = async () => {
+  const a = acct(); SAVED = new Map();
+  if (a && a.saved) { try { (await a.saved()).forEach(r => SAVED.set(r.id, r)); } catch (e) {} }
+  paintSave();
+};
+window.addEventListener('trp-auth', loadSaved);
+const queueSavedUpdate = () => {
+  if (!S.race || !SAVED.has(S.race.id)) return;
+  clearTimeout(savedTimer);
+  savedTimer = setTimeout(() => {
+    const a = acct(), doc = savedDoc(); if (!a || !SAVED.has(doc.id) || sameSaved(SAVED.get(doc.id), doc)) return;
+    SAVED.set(doc.id, doc); a.saveRace(doc).catch(() => {});
+  }, 2000);
+};
+$('save-btn') && $('save-btn').addEventListener('click', async () => {
+  const a = acct();
+  if (!a) { saveMsg('Log in to save races to your Run Diary.'); window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); return; }
+  const doc = savedDoc(), was = SAVED.has(doc.id);
+  if (was) SAVED.delete(doc.id); else SAVED.set(doc.id, doc);
+  paintSave();
+  try {
+    if (was) { await a.unsaveRace(doc.id); saveMsg('Removed from My races.'); }
+    else { await a.saveRace(doc); saveMsg('Saved to My races in your Run Diary.'); }
+  } catch (e) {
+    if (was) SAVED.set(doc.id, doc); else SAVED.delete(doc.id);
+    paintSave(); saveMsg('Could not save right now. Please try again.');
+  }
+});
+const saveLocal = () => { store.set('last', { race: S.race.id, d: S.dist.key, goal: Math.round(S.goal), strat: S.strat, kg: S.mass, cad: S.cad, bus: S.bus, w: S.watch }); queueSavedUpdate(); };
 const boot = () => {
   if (!RACES.length) { $('r-name').textContent = 'No races yet: add one in races.js'; return; }
   const opt = r => `<option value="${esc(r.id)}">${esc(r.name)}${r.date ? ' · ' + esc(fmtDate(new Date(r.date + 'T00:00:00'))) : ''}</option>`;
