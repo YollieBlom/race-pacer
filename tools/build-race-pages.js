@@ -69,6 +69,9 @@ const page = ({ title, desc, url, body, jsonld }) => `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
 <title>${esc(title)} | The Runners Playground</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
