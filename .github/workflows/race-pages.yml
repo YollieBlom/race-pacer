@@ -1,0 +1,26 @@
+# Rebuilds the Google race pages and sitemap whenever the race list changes, and once a day
+# (so finished races move to "Past races"). Nothing to do by hand.
+name: Race pages
+on:
+  push:
+    branches: [main]
+    paths: ['races.js', 'races-calendar.js', 'tools/build-race-pages.js']
+  schedule:
+    - cron: '30 22 * * *'   # 00:30 South African time
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/build-race-pages.js
+      - run: |
+          git config user.name "race-pages-bot"
+          git config user.email "race-pages-bot@users.noreply.github.com"
+          git add -A race races sitemap.xml
+          git diff --cached --quiet || (git commit -m "Update race pages" && git push)
