@@ -136,8 +136,11 @@ const tpLink = () => {
   const b = $('tp-go'); if (!b || !S.race || !S.dist) return;
   const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Johannesburg' }).format(new Date());
   const up = S.race.date && S.race.date >= day;
-  b.hidden = $('tp-go-txt').hidden = !up;
-  if (!up) return;
+  b.hidden = false;
+  b.querySelector('.txt b').textContent = up ? 'Train for this goal' : 'Train for your next race';
+  $('tp-go-txt').textContent = up ? 'A free day-by-day plan to this finish time' : 'This race is done: pick your next one and get a free plan';
+  b.dataset.next = up ? '' : '1';
+  if (!up) { b.href = '#'; return; }
   const p = new URLSearchParams({ tp: 1, race: S.race.id, rn: S.race.name, rd: S.race.date, km: S.dist.km, dl: S.dist.label || '', goal: Math.round(S.goal) });
   b.href = (window.TRP_MAIN || 'https://runnersplayground.com/') + '?' + p + '#diary';
 };
@@ -179,6 +182,7 @@ const courseTitle = () => {
   $('c-title').textContent = S.dist.estimated ? (S.race.venue || 'The course') + ' · hills not mapped yet'
     : (st ? st.label : 'Start') + ' (~' + n0 + ' m) → ' + (fin ? fin.label : 'Finish') + ' (~' + n1 + ' m)' + (top > Math.max(n0, n1) + 15 ? ' · top ' + top + ' m' : '');
 };
+$('tp-go').addEventListener('click', e => { if (!$('tp-go').dataset.next) return; e.preventDefault(); $('race-btn').click(); setTimeout(() => { const u = document.querySelector('#ch-when [data-when=up]'); if (u && u.getAttribute('aria-pressed') !== 'true') u.click(); }, 50); });
 const render = () => {
   tpLink();
   R = compute();
@@ -1019,7 +1023,8 @@ const boot = () => {
   $('race-sel').innerHTML = (up.length ? `<optgroup label="Upcoming races">${up.map(opt).join('')}</optgroup>` : '') + (past.length ? `<optgroup label="Past races">${past.map(opt).join('')}</optgroup>` : '');
   const q = new URLSearchParams(location.search), last = store.get('last') || {};
   const fromUrl = q.has('race');
-  const race = RACES.find(r => r.id === (q.get('race') || last.race)) || up[0] || RACES[0];
+  const lastRace = RACES.find(r => r.id === last.race);
+  const race = RACES.find(r => r.id === q.get('race')) || (lastRace && !isDone(lastRace) ? lastRace : null) || up[0] || lastRace || RACES[0];   /* no link → a remembered race only if it's still coming up, else the next race */
   const dist = race.distances.find(d => d.key === (fromUrl ? q.get('d') : last.race === race.id ? last.d : null)) || race.distances[0];
   const src = fromUrl ? { goal: parseT(q.get('t')), strat: q.get('s'), kg: +q.get('kg'), cad: +q.get('cad'), bus: q.get('bus'), w: q.get('w') === '1' } : (last.race === race.id ? last : {});
   S.goal = src.goal || parseT(dist.goal) || 3600;
