@@ -9,13 +9,16 @@
   <url><loc>https://pacer.runnersplayground.com/race/magersfontein/</loc><priority>0.3</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/running-meets-rhythm/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/the-drive-trail/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/sedibeng-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/mthunzi-15/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/sun-city-gbv/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/siku/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/christmas-run-itsoseng/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/nzhelele-valley/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/irene-new-year/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/saps-run-for-education/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/om-die-dorp/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/biogen-half/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/hilton-harriers-half/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/scottburgh-half/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/rocky-bay-trail-jan/</loc><priority>0.8</priority></url>
@@ -29,6 +32,7 @@
   <url><loc>https://pacer.runnersplayground.com/race/rooies-night-jan/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/shalom-half/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/street-mile-kamhlushwa/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/run-the-vines-jan/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/george-claassen/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/great-brick-run/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/pamoja/</loc><priority>0.8</priority></url>
@@ -39,13 +43,16 @@
   <url><loc>https://pacer.runnersplayground.com/race/red-hill/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/akasia/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/ottosdal-draf-trap/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/springs-striders/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/pdac-25/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/paul-bester-memorial/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/world-cancer-day-fun-run/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/jock-of-the-bushveld/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/intercare-classic/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/thru-the-karoo/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/kloppers/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/meerkat/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/joburg-north-city/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/pirara-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/hillcrest-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/blythedale-trail-feb/</loc><priority>0.8</priority></url>
@@ -54,9 +61,12 @@
   <url><loc>https://pacer.runnersplayground.com/race/apk-valentines/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/power-of-love-night/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/sasol-secunda/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/hoka-half-cape-town/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/knysna-heads/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/sappi-tuks/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/rbm-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/kalahari-valentines/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/milkwood-run/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/woodview-netrohix/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/zabalaza-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/mt-moreland-trail/</loc><priority>0.8</priority></url>
@@ -67,10 +77,13 @@
   <url><loc>https://pacer.runnersplayground.com/race/mfundo-lushaba-half/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/sydenham-challenge/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/hilton-college-trail/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/astron-energy-trail/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/hoogenhout-night/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/elands/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/century-city/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/upington-wes/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/vaal-marathon/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/legends-township/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/pretoria-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/ethekwini-best/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/kzn-capital-city-marathon/</loc><priority>0.8</priority></url>
@@ -83,6 +96,7 @@
   <url><loc>https://pacer.runnersplayground.com/race/surrender-hill/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/marakele/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/diamond-marathon/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/edenvale-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/race-to-gender-equality/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/umngeni-uthukela-marathon/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/galleria-mall-challenge/</loc><priority>0.8</priority></url>
@@ -113,6 +127,7 @@
   <url><loc>https://pacer.runnersplayground.com/race/two-oceans-trail/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/nmc-fast-race/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/two-oceans-half/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/pass2pass/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/water-security-run/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/two-oceans/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/indian-ocean/</loc><priority>0.8</priority></url>
@@ -175,6 +190,7 @@
   <url><loc>https://pacer.runnersplayground.com/race/phantane-street-mile-10k/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/msinga-race/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/faulklands-trail/</loc><priority>0.8</priority></url>
+  <url><loc>https://pacer.runnersplayground.com/race/table-mountain-beast/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/comrades/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/curro-asics-street-mile/</loc><priority>0.8</priority></url>
   <url><loc>https://pacer.runnersplayground.com/race/baynesfield-trail/</loc><priority>0.8</priority></url>
