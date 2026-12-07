@@ -696,6 +696,8 @@
     "elands": "2027-02-10",
     "comrades": "full",
     "two-oceans": "closed",
+    "two-oceans-half": "closed",
+    "two-oceans-trail": "closed",
     "cape-town-marathon": "closed",
     "scottburgh-half": "2027-01-06",
     "kearsney-striders-21": "2027-01-13",
