@@ -141,6 +141,44 @@ const tpLink = () => {
   const p = new URLSearchParams({ tp: 1, race: S.race.id, rn: S.race.name, rd: S.race.date, km: S.dist.km, dl: S.dist.label || '', goal: Math.round(S.goal) });
   b.href = (window.TRP_MAIN || 'https://runnersplayground.com/') + '?' + p + '#diary';
 };
+/* main splits: a handful of stretches ending at landmarks / quarter points, instead of every km */
+const keyGroups = () => {
+  const n = S.splits.length; if (!n) return [];
+  if (n <= 6) return S.splits.map(sp => ({ a: sp.idx, b: sp.idx }));
+  const ends = new Set([n - 1]);
+  (S.dist.landmarks || []).forEach(l => { const i = Math.ceil(l.km - 0.001) - 1; if (i > 0 && i < n - 1) ends.add(i); });
+  if (S.dist.turnaround != null) { const i = Math.ceil(S.dist.turnaround - 0.001) - 1; if (i > 0 && i < n - 1) ends.add(i); }
+  if (ends.size > 9) { const keep = [...ends].sort((x, y) => x - y), step = keep.length / 8; ends.clear(); for (let k = 1; k <= 8; k++) ends.add(keep[Math.min(keep.length - 1, Math.round(k * step) - 1)]); ends.add(n - 1); }
+  if (ends.size < 4) [0.25, 0.5, 0.75].forEach(f => { const i = Math.round(f * n) - 1; if (i > 0) ends.add(i); });
+  const list = [...ends].sort((x, y) => x - y); let a = 0;
+  return list.map(b => { const g = { a, b }; a = b + 1; return g; }).filter(g => g.a <= g.b);
+};
+const groupInfo = g => {
+  const ss = S.splits.slice(g.a, g.b + 1), len = ss.reduce((t, x) => t + x.len, 0), last = ss[ss.length - 1];
+  const time = ss.reduce((t, x) => t + x.pace * x.len, 0), first = ss[0];
+  const grade = (S.nodes[last.i1] - S.nodes[first.i0]) / (len * 1000) * 100;
+  const from = g.a === 0 ? 'Start' : 'km ' + S.splits[g.a - 1].label;
+  return { from, to: last.label, kms: g.a === g.b ? 'km ' + last.label : (g.a === 0 ? '0' : S.splits[g.a - 1].label) + '–' + last.label, title: last.title, cue: (ss.find(x => x.turn) || ss.reduce((m, x) => Math.abs(x.grade) > Math.abs(m.grade) ? x : m, ss[0])).cue, pace: time / len, el: last.el, tod: last.tod, grade, turn: ss.some(x => x.turn), last };
+};
+const renderSplits = () => {
+  const gc = g => g >= 1.5 ? 'up' : g <= -1.5 ? 'down' : '';
+  const arrow = g => g >= 1.5 ? '⬆️ ' : g <= -1.5 ? '⬇️ ' : '';
+  $('sp-key').setAttribute('aria-pressed', !S.spAll); $('sp-all').setAttribute('aria-pressed', !!S.spAll);
+  if (S.spAll) {
+    $('sp-body').innerHTML = S.splits.map(sp => `<tr data-a="${sp.idx}" data-i="${sp.idx}" class="${sp.idx === S.sel ? 'sel' : ''} ${sp.turn ? 'turn' : ''}"><td><b>${esc(sp.label)}</b></td><td><b>${arrow(sp.grade)}${esc(sp.title)}</b>${sp.turn ? ' <span class="badge slow">turnaround</span>' : ''}</td><td><b>${fmtPace(sp.pace)}</b></td><td>${fmtDur(sp.el)}</td><td class="hide-sm">${sp.tod != null ? fmtTod(sp.tod) : '–'}</td></tr>`).join('');
+    return;
+  }
+  $('sp-body').innerHTML = keyGroups().map(g => {
+    const k = groupInfo(g);
+    return `<tr class="key ${g.b === S.sel ? 'sel' : ''} ${k.turn ? 'turn' : ''}" data-a="${g.a}" data-i="${g.b}"><td><b>${esc(k.kms)}</b></td><td><b>${arrow(k.grade)}${esc(k.title)}</b>${k.turn ? ' <span class="badge slow">turnaround</span>' : ''}<span class="cue">${esc(k.cue)}</span></td><td class="${gc(k.grade)}"><b>${fmtPace(k.pace)}</b></td><td>${fmtDur(k.el)}</td><td class="hide-sm">${k.tod != null ? fmtTod(k.tod) : '–'}</td></tr>`;
+  }).join('');
+};
+const courseTitle = () => {
+  const n0 = Math.round(S.nodes[0]), n1 = Math.round(S.nodes[N - 1]), top = Math.round(Math.max(...S.nodes));
+  const lm = S.dist.landmarks || [], st = lm.find(l => l.km <= 0.05), fin = lm.find(l => l.km >= km() - 0.3);
+  $('c-title').textContent = S.dist.estimated ? (S.race.venue || 'The course') + ' · hills not mapped yet'
+    : (st ? st.label : 'Start') + ' (~' + n0 + ' m) → ' + (fin ? fin.label : 'Finish') + ' (~' + n1 + ' m)' + (top > Math.max(n0, n1) + 15 ? ' · top ' + top + ' m' : '');
+};
 const render = () => {
   tpLink();
   R = compute();
@@ -157,7 +195,9 @@ const render = () => {
   if (document.activeElement !== $('p-s')) $('p-s').value = pad2(pr % 60);
   $('p-slider').value = Math.min(900, Math.max(180, pr));
   $('mass-v').textContent = '· ' + S.mass + ' kg'; $('cad-v').textContent = '· ' + S.cad + ' steps/min';
-  document.querySelectorAll('#strat-chips .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.strat === S.strat));
+  document.querySelectorAll('[data-strat]').forEach(c => c.setAttribute('aria-pressed', c.dataset.strat === S.strat));
+  $('o-dist').textContent = D.toFixed(1).replace(/\.0$/, '') + ' km';
+  courseTitle();
   $('strat-help').textContent = STRAT_HELP[S.strat];
   document.querySelectorAll('#goal-chips .chip').forEach(c => c.setAttribute('aria-pressed', parseT(c.dataset.t) === Math.round(R.target)));
   $('k-elev').textContent = '+' + Math.round(R.G) + ' / −' + Math.round(R.L) + ' m';
@@ -169,11 +209,12 @@ const render = () => {
   $('k-cal').textContent = Math.round(R.kcal).toLocaleString() + ' kcal';
   renderHeat();
   $('sp-chip').textContent = D.toFixed(1) + ' km · ' + fmtDur(R.target);
-  $('sp-body').innerHTML = S.splits.map(sp => {
+  renderSplits();
+  $('sp-full').innerHTML = S.splits.map(sp => {
     const gc = sp.grade >= 1.5 ? 'up' : sp.grade <= -1.5 ? 'down' : '';
     const sf = sp.cfg && SURF[sp.cfg.surface] ? `<span class="surf" style="background:${SURF[sp.cfg.surface].bg}">${SURF[sp.cfg.surface].name}</span>` : '';
     const d = Math.round(sp.diff);
-    return `<tr data-i="${sp.idx}" class="${sp.idx === S.sel ? 'sel' : ''} ${sp.turn ? 'turn' : ''}"><td><b>${esc(sp.label)}</b></td><td>${sf}<b>${esc(sp.title)}</b>${sp.turn ? ' <span class="badge slow">turnaround</span>' : ''}<span class="cue">${esc(sp.cue)}</span></td><td class="${gc}">${sp.grade > 0 ? '+' : ''}${sp.grade.toFixed(1)}%</td><td><b>${fmtPace(sp.pace)}</b></td><td class="hide-sm ${d < 0 ? 'down' : d > 0 ? 'up' : ''}">${d === 0 ? 'even' : (d > 0 ? '+' : '') + d + 's'}</td><td>${fmtDur(sp.el)}</td><td class="hide-sm">${sp.tod != null ? fmtTod(sp.tod) : '–'}</td><td class="hide-sm">${sp.rpe}/10<span class="rpe"><i style="width:${sp.rpe * 10}%"></i></span></td><td class="hide-sm">${sp.cadence}</td><td class="hide-sm">${Math.round(sp.quad)} kJ</td></tr>`;
+    return `<tr data-i="${sp.idx}" class="${sp.idx === S.sel ? 'sel' : ''} ${sp.turn ? 'turn' : ''}"><td><b>${esc(sp.label)}</b></td><td>${sf}<b>${esc(sp.title)}</b>${sp.turn ? ' <span class="badge slow">turnaround</span>' : ''}<span class="cue">${esc(sp.cue)}</span></td><td class="${gc}">${sp.grade > 0 ? '+' : ''}${sp.grade.toFixed(1)}%</td><td><b>${fmtPace(sp.pace)}</b></td><td class="${d < 0 ? 'down' : d > 0 ? 'up' : ''}">${d === 0 ? 'even' : (d > 0 ? '+' : '') + d + 's'}</td><td>${fmtDur(sp.el)}</td><td>${sp.tod != null ? fmtTod(sp.tod) : '–'}</td><td>${sp.rpe}/10<span class="rpe"><i style="width:${sp.rpe * 10}%"></i></span></td><td>${sp.cadence}</td><td>${Math.round(sp.quad)} kJ</td></tr>`;
   }).join('');
   $('f-summary').textContent = S.dist.label + ' · goal ' + fmtDur(R.target) + ' (' + fmtPace(R.avg) + '/km)';
   tele(S.hover); draw(); saveLocal();
@@ -188,34 +229,61 @@ const renderHeat = () => {
 const wxAt = sec => { const h = sec / 3600, i = Math.max(0, Math.min(22, Math.floor(h))), f = h - i; const T = S.wx.t, H = S.wx.rh; return { t: T[i] + (T[i + 1] - T[i]) * f, rh: H[i] + (H[i + 1] - H[i]) * f }; };
 
 /* ---------- canvas ---------- */
-const cv = $('cv'), ctx = cv.getContext('2d'), box = $('chart'), PADC = { t: 26, r: 14, b: 28, l: 46 };
+const cv = $('cv'), ctx = cv.getContext('2d'), box = $('chart'), PADC = { t: 44, r: 18, b: 30, l: 46 };
+/* the course picture: bright gradient bands (pink up, yellow flat, turquoise down), flags, landmarks and a little runner */
+const gradCol = g => g > 1.5 ? [255, 92, 138] : g < -1.5 ? [46, 196, 182] : [255, 210, 63];
 const draw = () => {
   const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
   const dpr = window.devicePixelRatio || 1;
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-  const D = km(), pw = w - PADC.l - PADC.r, ph = h - PADC.t - PADC.b;
-  let lo = Math.min(...S.nodes), hi = Math.max(...S.nodes); const span = Math.max(30, hi - lo); lo -= span * 0.15; hi += span * 0.2;
+  const D = km(), pw = w - PADC.l - PADC.r, ph = h - PADC.t - PADC.b, base = PADC.t + ph;
+  let lo = Math.min(...S.nodes), hi = Math.max(...S.nodes); const span = Math.max(30, hi - lo); lo -= span * 0.35; hi += span * 0.25;
   const X = i => PADC.l + i / (N - 1) * pw, Y = e => PADC.t + ph - (e - lo) / (hi - lo) * ph;
-  ctx.font = "700 11px Nunito, sans-serif"; ctx.fillStyle = '#3D4F63'; ctx.strokeStyle = '#CFE3F2'; ctx.lineWidth = 1;
+  const segM = D * 1000 / (N - 1);
+  // grid + axis labels
+  ctx.font = "800 11px Nunito, sans-serif"; ctx.fillStyle = '#3D4F63'; ctx.strokeStyle = 'rgba(15,34,54,.08)'; ctx.lineWidth = 1;
   const stepE = [5, 10, 20, 25, 50, 100, 200, 250, 500].find(s => (hi - lo) / s <= 5) || 500;
   for (let e = Math.ceil(lo / stepE) * stepE; e < hi; e += stepE) { const y = Y(e); ctx.beginPath(); ctx.moveTo(PADC.l, y); ctx.lineTo(w - PADC.r, y); ctx.stroke(); ctx.fillText(e + 'm', 4, y + 4); }
-  const stepK = D > 25 ? 5 : D > 12 ? 2 : 1;
-  ctx.textAlign = 'center';
-  for (let k = 0; k <= D + 1e-6; k += stepK) ctx.fillText(k + (k === 0 ? ' km' : ''), X(k / D * (N - 1)), h - 9);
+  // selected stretch
+  if (S.sel != null && S.splits[S.sel]) { const a = S.splits[S.selFrom != null && S.selFrom <= S.sel ? S.selFrom : S.sel], sp = S.splits[S.sel]; ctx.fillStyle = 'rgba(15,34,54,.10)'; ctx.fillRect(X(a.i0), PADC.t - 6, X(sp.i1) - X(a.i0), ph + 6); }
+  // coloured bands under the line
+  for (let i = 0; i < N - 1; i++) {
+    const g = (S.nodes[i + 1] - S.nodes[i]) / segM * 100, c = gradCol(g);
+    const y0 = Math.min(Y(S.nodes[i]), Y(S.nodes[i + 1])), gr = ctx.createLinearGradient(0, y0, 0, base);
+    gr.addColorStop(0, `rgba(${c},.95)`); gr.addColorStop(1, `rgba(${c},.25)`);
+    ctx.fillStyle = gr; ctx.beginPath(); ctx.moveTo(X(i), base); ctx.lineTo(X(i), Y(S.nodes[i])); ctx.lineTo(X(i + 1) + 0.6, Y(S.nodes[i + 1])); ctx.lineTo(X(i + 1) + 0.6, base); ctx.closePath(); ctx.fill();
+  }
+  // km ticks along the ground
+  const stepK = D > 60 ? 10 : D > 25 ? 5 : D > 12 ? 2 : 1;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#0F2236'; ctx.font = "800 11px Nunito, sans-serif";
+  for (let k = 0; k <= D + 1e-6; k += stepK) { const x = X(k / D * (N - 1)); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.setLineDash([2, 4]); ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, Y(S.nodes[Math.round(k / D * (N - 1))])); ctx.stroke(); ctx.setLineDash([]); ctx.fillText(k + (k === 0 ? ' km' : ''), x, h - 10); }
   ctx.textAlign = 'left';
-  if (S.sel != null && S.splits[S.sel]) { const sp = S.splits[S.sel]; ctx.fillStyle = 'rgba(255,210,63,.35)'; ctx.fillRect(X(sp.i0), PADC.t, X(sp.i1) - X(sp.i0), ph); }
-  const grad = ctx.createLinearGradient(0, PADC.t, 0, PADC.t + ph); grad.addColorStop(0, 'rgba(46,196,182,.35)'); grad.addColorStop(1, 'rgba(46,196,182,.03)');
-  ctx.beginPath(); ctx.moveTo(X(0), PADC.t + ph); for (let i = 0; i < N; i++) ctx.lineTo(X(i), Y(S.nodes[i])); ctx.lineTo(X(N - 1), PADC.t + ph); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
-  const segM = D * 1000 / (N - 1);
-  ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-  for (let i = 0; i < N - 1; i++) { const g = (S.nodes[i + 1] - S.nodes[i]) / segM * 100; ctx.strokeStyle = g < -1.5 ? '#0B9488' : g > 1.5 ? '#FF5C8A' : '#0F2236'; ctx.beginPath(); ctx.moveTo(X(i), Y(S.nodes[i])); ctx.lineTo(X(i + 1), Y(S.nodes[i + 1])); ctx.stroke(); }
-  if (S.dist.turnaround != null) { const tx = X(S.dist.turnaround / D * (N - 1)); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#0F2236'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(tx, PADC.t); ctx.lineTo(tx, PADC.t + ph); ctx.stroke(); ctx.setLineDash([]); label(tx, PADC.t - 6, 'TURNAROUND', w); }
+  // the road: thick navy line with a white edge
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); for (let i = 0; i < N; i++) i ? ctx.lineTo(X(i), Y(S.nodes[i])) : ctx.moveTo(X(i), Y(S.nodes[i]));
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.stroke(); ctx.strokeStyle = '#0F2236'; ctx.lineWidth = 4; ctx.stroke();
+  // landmarks (pins), turnaround, start + finish flags
+  const lms = (S.dist.landmarks || []).filter(l => l.km > 0.3 && l.km < D - 0.3);
+  if (lms.length && lms.length <= 10 && w > 360) lms.forEach((l, j) => {
+    const i = Math.round(l.km / D * (N - 1)), x = X(i), y = Y(S.nodes[i]), up = j % 2 ? 22 : 40;
+    ctx.strokeStyle = '#0F2236'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, y - 5); ctx.lineTo(x, Math.max(PADC.t - 26, y - up)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill(); ctx.stroke();
+    label(x, Math.max(PADC.t - 22, y - up), l.label.length > 22 ? l.label.slice(0, 21) + '…' : l.label, w, '#fff', '#0F2236');
+  });
+  if (S.dist.turnaround != null) { const tx = X(S.dist.turnaround / D * (N - 1)); ctx.setLineDash([5, 5]); ctx.strokeStyle = '#0F2236'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(tx, PADC.t - 8); ctx.lineTo(tx, base); ctx.stroke(); ctx.setLineDash([]); label(tx, PADC.t - 14, '↩ TURNAROUND', w); }
+  ctx.font = "22px sans-serif"; ctx.textAlign = 'center';
+  ctx.fillText('🚩', X(0) + 10, Y(S.nodes[0]) - 10); ctx.fillText('🏁', X(N - 1) - 10, Y(S.nodes[N - 1]) - 10);
+  // the runner + pace bubble
   const hx = X(S.hover), hy = Y(S.nodes[S.hover]);
-  ctx.strokeStyle = 'rgba(15,34,54,.45)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(hx, PADC.t); ctx.lineTo(hx, PADC.t + ph); ctx.stroke(); ctx.setLineDash([]);
-  ctx.beginPath(); ctx.arc(hx, hy, 7, 0, Math.PI * 2); ctx.fillStyle = '#FFD23F'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#0F2236'; ctx.stroke();
+  ctx.strokeStyle = 'rgba(15,34,54,.5)'; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(hx, base); ctx.stroke(); ctx.setLineDash([]);
+  ctx.beginPath(); ctx.arc(hx, hy, 9, 0, Math.PI * 2); ctx.fillStyle = '#FFD23F'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#0F2236'; ctx.stroke();
+  ctx.save(); ctx.translate(hx, hy - 22); ctx.scale(-1, 1); ctx.font = "28px sans-serif"; ctx.textAlign = 'center'; ctx.fillText('🏃', 0, 8); ctx.restore();
+  const at = S.hover / (N - 1) * D, sp = S.splits[Math.min(S.splits.length - 1, Math.floor(at))];
+  if (sp) label(hx, hy - 44, fmtPace(sp.pace) + '/km · ' + fmtDur(sp.el - sp.pace * (sp.b - at)), w, '#FF5C8A', '#0F2236', 12);
+  ctx.textAlign = 'left';
 };
-const label = (x, y, text, w) => { ctx.font = "800 10px Nunito, sans-serif"; const tw = ctx.measureText(text).width + 12; const lx = Math.max(PADC.l, Math.min(w - PADC.r - tw, x - tw / 2)); ctx.fillStyle = '#0F2236'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, y - 13, tw, 17, 6) : ctx.rect(lx, y - 13, tw, 17); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(text, lx + 6, y - 1); };
+const label = (x, y, text, w, bg = '#0F2236', fg = '#fff', size = 10) => { ctx.save(); ctx.textAlign = 'left'; ctx.font = `900 ${size}px Nunito, sans-serif`; const tw = ctx.measureText(text).width + 14, hgt = size + 9; const lx = Math.max(4, Math.min(w - 4 - tw, x - tw / 2)); ctx.fillStyle = bg; ctx.strokeStyle = '#0F2236'; ctx.lineWidth = 2; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(lx, y - hgt + 4, tw, hgt, 8) : ctx.rect(lx, y - hgt + 4, tw, hgt); ctx.fill(); if (bg !== '#0F2236') ctx.stroke(); ctx.fillStyle = bg === '#0F2236' ? '#fff' : fg; ctx.fillText(text, lx + 7, y - 1); ctx.restore(); };
 const tele = i => {
   S.hover = i; $('scrub').value = i;
   const D = km(), at = i / (N - 1) * D, sp = S.splits[Math.min(S.splits.length - 1, Math.floor(at))]; if (!sp) return;
@@ -231,7 +299,7 @@ const pointer = e => {
   const rx = Math.max(0, Math.min(pw, pt.clientX - r.left - PADC.l)), ry = Math.max(0, Math.min(ph, pt.clientY - r.top - PADC.t));
   const i = Math.round(rx / pw * (N - 1));
   if (S.down && S.mode === 'sculpt') {
-    let lo = Math.min(...S.nodes), hi = Math.max(...S.nodes); const span = Math.max(30, hi - lo); lo -= span * 0.15; hi += span * 0.2;
+    let lo = Math.min(...S.nodes), hi = Math.max(...S.nodes); const span = Math.max(30, hi - lo); lo -= span * 0.35; hi += span * 0.25;
     const target = hi - ry / ph * (hi - lo), brush = 12;
     for (let j = Math.max(0, i - brush); j <= Math.min(N - 1, i + brush); j++) { const wgt = Math.cos(Math.abs(j - i) / brush * Math.PI / 2) * 0.35; S.nodes[j] = S.nodes[j] * (1 - wgt) + target * wgt; }
     S.hover = i; render();
@@ -249,10 +317,11 @@ $('m-inspect').addEventListener('click', () => setMode('inspect'));
 $('m-sculpt').addEventListener('click', () => setMode('sculpt'));
 $('b-reset').addEventListener('click', () => { S.nodes = S.base.slice(); render(); toast('Course reset.'); });
 $('b-ghost').addEventListener('click', () => {
-  if (S.ghost) { cancelAnimationFrame(S.ghost); S.ghost = null; $('b-ghost').textContent = 'Ghost pacer'; return; }
-  $('b-ghost').textContent = 'Stop pacer';
+  if (S.ghost) { cancelAnimationFrame(S.ghost); S.ghost = null; $('b-ghost').textContent = '▶ Run my race'; return; }
+  $('b-ghost').textContent = '⏸ Stop';
   let p = S.hover / (N - 1);
-  const step = () => { p = (p + 0.0025) % 1; tele(Math.floor(p * (N - 1))); draw(); S.ghost = requestAnimationFrame(step); };
+  if (p > 0.97) p = 0;
+  const step = () => { p += 0.003; if (p >= 1) { tele(N - 1); draw(); S.ghost = null; $('b-ghost').textContent = '🔁 Run it again'; toast('🏁 Finish! Goal ' + fmtDur(R.target)); return; } tele(Math.floor(p * (N - 1))); draw(); S.ghost = requestAnimationFrame(step); };
   S.ghost = requestAnimationFrame(step);
 });
 new ResizeObserver(draw).observe(box);
@@ -267,15 +336,20 @@ const readPace = () => setGoal(((+$('p-m').value || 0) * 60 + (+$('p-s').value |
 $('p-slider').addEventListener('input', e => setGoal(+e.target.value * km()));
 document.querySelectorAll('[data-nudge]').forEach(b => b.addEventListener('click', () => setGoal((Math.round(S.goal / km()) + +b.dataset.nudge) * km())));
 $('goal-chips').addEventListener('click', e => { const c = e.target.closest('[data-t]'); if (c) setGoal(parseT(c.dataset.t)); });
-$('strat-chips').addEventListener('click', e => { const c = e.target.closest('[data-strat]'); if (c) { S.strat = c.dataset.strat; render(); } });
+['strat-chips', 'strat-more'].forEach(id => $(id).addEventListener('click', e => { const c = e.target.closest('[data-strat]'); if (c) { S.strat = c.dataset.strat; render(); } }));
+$('sp-key').addEventListener('click', () => { S.spAll = false; renderSplits(); });
+$('sp-all').addEventListener('click', () => { S.spAll = true; renderSplits(); });
 $('mass').addEventListener('input', e => { S.mass = +e.target.value; render(); });
 $('cad').addEventListener('input', e => { S.cad = +e.target.value; render(); });
 $('bus').addEventListener('input', e => { S.bus = e.target.value; saveLocal(); });
-$('sp-body').addEventListener('click', e => {
+const pickSplit = e => {
   const tr = e.target.closest('tr[data-i]'); if (!tr) return;
-  const sp = S.splits[+tr.dataset.i]; S.sel = sp.idx; S.hover = Math.round((sp.i0 + sp.i1) / 2); render();
-  if (window.innerWidth <= 980) showTab('p-course');
-});
+  const b = S.splits[+tr.dataset.i], a = S.splits[tr.dataset.a != null ? +tr.dataset.a : +tr.dataset.i];
+  S.sel = b.idx; S.selFrom = a.idx; S.hover = Math.round((a.i0 + b.i1) / 2); render();
+  showTab('p-course');
+};
+$('sp-body').addEventListener('click', pickSplit);
+$('sp-full').addEventListener('click', pickSplit);
 
 /* ---------- race & distance ---------- */
 const fmtDate = d => d ? d.toLocaleDateString('en-ZA', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }) : '';
@@ -310,7 +384,7 @@ const setupDistance = () => {
   if (S.dist.estimated) notes.push('Heads up: the hills for this course are not mapped yet, so the profile is drawn flat' + ((S.dist.landmarks || []).length ? ' and the landmark distances are approximate.' : '. Got a GPX of the route? Send it in and we\'ll map it.'));
   if (S.dist.kind === 'trail') notes.push('Trail race: treat the splits as a rough guide, because footing and steep climbs change your pace a lot.');
   $('r-notice').hidden = !notes.length; $('r-notice').firstElementChild.textContent = notes.join(' ');
-  S.sel = null; S.hover = 0;
+  S.sel = null; S.selFrom = null; S.hover = 0;
   loadNodes();
   render();
 };
@@ -345,25 +419,30 @@ const keyIdx = () => { const n = S.splits.length; const want = new Set([0, n - 1
 const message = all => {
   const lines = [`🏃 *${S.race.name.toUpperCase()} · PACE PLAN*`, `🏷️ ${S.bus.trim() || 'My race plan'} · ${S.dist.label}`, `⏱️ Goal ${fmtDur(R.target)} (${fmtPace(R.avg)}/km)${startSec() != null ? ' · finish about ' + fmtTod(startSec() + R.target) : ''}`, `📈 Course +${Math.round(R.G)} m / −${Math.round(R.L)} m · ${STRAT_HELP[S.strat].split('.')[0]}`, ''];
   lines.push(all ? '📊 *EVERY KM*' : '📍 *KEY POINTS*');
-  (all ? S.splits : keyIdx().map(i => S.splits[i])).forEach(sp => lines.push(`• km ${sp.label}${all ? '' : ' (' + sp.title + ')'}: ${fmtPace(sp.pace)}/km → ${fmtDur(sp.el)}`));
+  if (all) S.splits.forEach(sp => lines.push(`• km ${sp.label}: ${fmtPace(sp.pace)}/km → ${fmtDur(sp.el)}`));
+  else keyGroups().forEach(g => { const k = groupInfo(g); lines.push(`• ${k.from} → km ${k.to} (${k.title}): ${fmtPace(k.pace)}/km → ${fmtDur(k.el)}`); });
   lines.push('', '🔗 Open my plan: ' + shareUrl());
   return lines.join('\n');
 };
 const openModal = id => { $(id).classList.add('open'); const f = $(id).querySelector('button,a,input,textarea'); if (f) f.focus(); };
 document.querySelectorAll('.modal').forEach(m => { m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open')); });
-const fillShare = () => { const t = message(S.shareAll); $('sh-text').value = t; $('sh-wa').href = 'https://wa.me/?text=' + encodeURIComponent(t); $('sh-key').setAttribute('aria-pressed', !S.shareAll); $('sh-all').setAttribute('aria-pressed', S.shareAll); };
+const paintShr = () => { ['sh-key', 'shr-key'].forEach(id => $(id).setAttribute('aria-pressed', !S.shareAll)); ['sh-all', 'shr-all'].forEach(id => $(id).setAttribute('aria-pressed', S.shareAll)); };
+const fillShare = () => { const t = message(S.shareAll); $('sh-text').value = t; $('sh-wa').href = 'https://wa.me/?text=' + encodeURIComponent(t); paintShr(); };
+$('shr-key').addEventListener('click', () => { S.shareAll = false; paintShr(); });
+$('shr-all').addEventListener('click', () => { S.shareAll = true; paintShr(); });
 $('b-share').addEventListener('click', () => { fillShare(); openModal('mo-share'); });
 $('sh-key').addEventListener('click', () => { S.shareAll = false; fillShare(); });
 $('sh-all').addEventListener('click', () => { S.shareAll = true; fillShare(); });
 $('sh-text').addEventListener('input', () => { $('sh-wa').href = 'https://wa.me/?text=' + encodeURIComponent($('sh-text').value); });
 $('sh-copy').addEventListener('click', () => copy($('sh-text').value, 'Copied! Paste it in WhatsApp.'));
-$('b-copy').addEventListener('click', () => copy(message(true), 'Plan copied!'));
+$('b-copy').addEventListener('click', () => copy(message(S.shareAll), 'Plan copied!'));
 $('b-link').addEventListener('click', () => copy(shareUrl(), 'Link copied!'));
 $('b-band').addEventListener('click', () => {
   $('band-head').textContent = S.race.name + ' · ' + S.dist.label;
-  $('band-sub').textContent = 'Goal ' + fmtDur(R.target) + ' · ' + fmtPace(R.avg) + '/km · ' + $('strat-chips').querySelector('[aria-pressed=true]').textContent;
-  $('band-body').innerHTML = S.splits.map(sp => `<tr><td>km ${esc(sp.label)}</td><td>${fmtPace(sp.pace)}</td><td>${fmtDur(sp.el)}</td></tr>`).join('');
+  $('band-sub').textContent = 'Goal ' + fmtDur(R.target) + ' · ' + fmtPace(R.avg) + '/km · ' + (document.querySelector('[data-strat][aria-pressed=true]') || { textContent: '' }).textContent.replace(/^\W+\s*/, '');
+  $('band-body').innerHTML = S.shareAll ? S.splits.map(sp => `<tr><td>km ${esc(sp.label)}</td><td>${fmtPace(sp.pace)}</td><td>${fmtDur(sp.el)}</td></tr>`).join('')
+    : keyGroups().map(g => { const k = groupInfo(g); return `<tr><td>km ${esc(k.to)}<br><small>${esc(k.title)}</small></td><td>${fmtPace(k.pace)}</td><td>${fmtDur(k.el)}</td></tr>`; }).join('');
   openModal('mo-band');
 });
 $('band-print-btn').addEventListener('click', () => { try { window.print(); } catch (e) { toast('Printing is blocked here. Try on the live site.'); } });
@@ -447,7 +526,7 @@ const setupBoardForm = () => {
   $('f-done').hidden = true; fillFormGroups();
   if (!$('f-sex').dataset.set) { $('f-sex').value = store.get('mysex') || ''; $('f-age').value = store.get('myage') || ''; $('f-sex').dataset.set = 1; }
   const done = isDone(S.race);
-  $('lb-title').textContent = done ? 'Ran this race? Add your result' : 'Show me on the leaderboard';
+  $('lb-title').textContent = done ? '🏆 Ran this race? Add your result' : '🏆 Show me on the leaderboard';
   $('f-actual').hidden = !done; $('f-cal').hidden = done;
   $('f-go').textContent = done ? 'Add my result' : 'Add my goal';
 };
@@ -726,6 +805,7 @@ function showPred() {
   P.res = fin;
   $('pr-lab').textContent = 'Your predicted ' + S.dist.label + ' time';
   $('pr-final').textContent = fmtDur(fin);
+  $('pr-pace').textContent = fmtPace(fin / km()) + ' /km';
   $('pr-range').textContent = 'Likely between ' + fmtDur(fin * (1 - f.band)) + ' and ' + fmtDur(fin * (1 + f.band)) + ' · ' + fmtPace(fin / km()) + ' /km · from ' + f.n + (f.n === 1 ? ' run' : ' runs');
   $('pr-flat').textContent = fmtDur(f.flat);
   $('pr-fit').innerHTML = !f.fit ? '' : f.fit.pct < 0.5
@@ -857,12 +937,13 @@ $('ch-list').addEventListener('click', e => {
    (Open/closed is no longer remembered.) */
 (() => {
   try { localStorage.removeItem('trp-pacer-folds'); } catch (e) {}   /* old remembered state */
-  const cards = [...document.querySelectorAll('main .card')];
+  const cards = [...document.querySelectorAll('main .card.fold')];
   const slug = t => t.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
   const setOpen = (c, open) => {
     c.classList.toggle('shut', !open);
     c.querySelector('.card-tog').setAttribute('aria-expanded', open);
     c.querySelector('.card-tog').setAttribute('aria-label', (open ? 'Close ' : 'Open ') + c.dataset.title);
+    if (open && c.id === 'pr-card' && $('pr-out').hidden && !c.dataset.tried) { c.dataset.tried = 1; $('pr-quest').click(); }
   };
   cards.forEach((c, i) => {
     const h = c.querySelector('h2'); if (!h) return;

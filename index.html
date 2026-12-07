@@ -308,6 +308,103 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 .toast.show{display:block}
 @media print{body *{visibility:hidden}#band-print,#band-print *{visibility:visible}#band-print{position:absolute;left:0;top:0;width:100%}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important}}
+
+/* ===== back to our roots (7 Dec 2026): loud, simple, fun =====
+   Pace → two slim banners → course → splits → leaderboard + stat lovers folded at the bottom */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.loud{background:#fff;border:var(--line);border-radius:26px;padding:20px 18px;box-shadow:6px 6px 0 var(--ink)}
+.loud.hero{background:linear-gradient(135deg,#fff 0%,#fff 55%,var(--pk-l) 100%);box-shadow:6px 6px 0 var(--pk)}
+.loud.course{background:linear-gradient(180deg,var(--tq-l),#fff 60%);box-shadow:6px 6px 0 var(--tq)}
+.loud.splits{background:linear-gradient(180deg,var(--ye-l),#fff 50%);box-shadow:6px 6px 0 var(--ye)}
+.sec-h{margin-bottom:14px}
+.sec-h h2{font-size:clamp(26px,4vw,38px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.sec-h p{margin:6px 0 0;font-weight:700;color:var(--slate)}
+.tag{display:inline-block;margin-bottom:8px;padding:4px 12px;border-radius:999px;background:var(--ink);color:#fff;font:900 12px 'Nunito',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.tag.pk{background:var(--pk);color:var(--ink)}.tag.ye{background:var(--ye);color:var(--ink)}
+.hero .tag{background:#D12A5C}
+/* pace dials */
+.hero-grid{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:960px){.hero-grid{grid-template-columns:1fr 1.1fr 1fr;align-items:center}}
+.dial{border:var(--line);border-radius:22px;padding:14px;background:#fff}
+.dial-pace{background:var(--tq-l)}
+.dial-time{background:var(--pk-l)}
+.dial-slide{border-style:dashed;background:#fff}
+.dial-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:900 15px 'Nunito',sans-serif;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.dial-top em{font-style:normal;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--ink);color:#fff;text-transform:none;letter-spacing:0;white-space:nowrap}
+.dial-sub{margin:10px 0 0;text-align:center;font-weight:700;color:var(--slate);font-size:14px}
+.dial-sub b{color:var(--ink);font-weight:900}
+.dial .pace-row{justify-content:center;gap:6px}
+.dial .pace-row b{font:700 40px 'Fredoka'}
+.dial .pace-row .big-in{width:min(26vw,92px) !important;min-height:72px !important;padding:4px !important;text-align:center;font:700 44px 'Fredoka',sans-serif !important;border:var(--line) !important;border-radius:18px !important;background:#fff}
+.nudge{flex:none;min-width:52px;min-height:52px;border:var(--line);border-radius:16px;background:#fff;font:900 16px 'Nunito',sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.nudge:active{transform:translate(2px,2px);box-shadow:none}
+.dial-time .step{grid-template-columns:30px minmax(30px,1fr) 30px}
+.dial-time .step input{font:700 30px 'Fredoka',sans-serif;padding:8px 0}
+.dial-time .step button{background:#fff}
+.slide-top{display:flex;justify-content:space-between;align-items:center;font:800 13px 'Nunito',sans-serif;color:var(--slate)}
+.slide-top b{color:#D12A5C;font-size:15px}
+#p-slider{height:44px;margin:8px 0;-webkit-appearance:none;appearance:none;background:transparent}
+#p-slider::-webkit-slider-runnable-track{height:14px;border-radius:999px;border:2px solid var(--ink);background:linear-gradient(90deg,var(--pk),var(--ye),var(--tq))}
+#p-slider::-moz-range-track{height:14px;border-radius:999px;border:2px solid var(--ink);background:linear-gradient(90deg,var(--pk),var(--ye),var(--tq))}
+#p-slider::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-12px;border-radius:50%;background:#fff;border:4px solid var(--ink);box-shadow:2px 2px 0 var(--ink);cursor:grab}
+#p-slider::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--ink);cursor:grab}
+.quick-goals{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-weight:900;font-size:14px}
+.quick-goals:has(#goal-chips:empty){display:none}
+/* strategy */
+.strat{margin-top:16px;padding-top:14px;border-top:2px dashed var(--mist)}
+.strat-lbl{display:block;font:900 14px 'Nunito',sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.strat-btns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.strat-btns .chip{min-height:56px;border:var(--line);border-radius:16px;font-size:15px;box-shadow:3px 3px 0 var(--ink);line-height:1.15}
+.strat-btns .chip[aria-pressed=true]{background:#D12A5C;color:#fff;box-shadow:3px 3px 0 var(--ye)}
+@media(max-width:480px){.strat-btns .chip{font-size:13px;padding:6px 4px}}
+.strat-help{margin:10px 0 0;font-weight:700;font-size:14px;color:var(--slate)}
+/* slim banners */
+.slims{display:grid;gap:12px}
+@media(min-width:900px){.slims{grid-template-columns:1fr 1fr;align-items:start}}
+.card.slim{border:var(--line);border-radius:18px;box-shadow:4px 4px 0 var(--ink);padding:10px 14px}
+.card.slim .card-top{margin:0 0 12px}
+.card.slim.shut .card-top{margin:0}
+.card.slim h2{font-size:clamp(18px,2.4vw,21px)}
+.card.slim.tq{background:var(--tq)}
+.card.slim.pk{background:var(--pk)}
+.card.slim.ink{background:var(--ink);color:#fff}
+.card.slim.ink .card-tog{color:var(--ink)}
+.card.slim:not(.shut){background:#fff;color:var(--ink)}
+.card.slim:not(.shut)>.card-top{padding-bottom:10px;border-bottom:2px dashed var(--mist)}
+.slim-link{display:flex;align-items:center;gap:12px;min-height:66px;padding:10px 14px;border:var(--line);border-radius:18px;box-shadow:4px 4px 0 var(--ink);background:var(--ye);text-decoration:none;color:var(--ink)}
+.slim-link:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.slim-link .em{font-size:26px}
+.slim-link .txt{flex:1;display:flex;flex-direction:column}
+.slim-link b{font:700 clamp(18px,2.4vw,21px) 'Fredoka',sans-serif}
+.slim-link small{font-weight:700;font-size:13px}
+.slim-link .arr{flex:none;width:44px;height:44px;border:2px solid var(--ink);border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:900;font-size:18px}
+#pr-pace{font:700 48px/1.05 'Fredoka',sans-serif;color:var(--ye)}
+/* course */
+.fun-kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-bottom:14px}
+.fk{position:relative;border:var(--line);border-radius:18px;padding:10px 12px 10px 56px;background:#fff}
+.fk.pk{background:var(--pk-l)}.fk.tq{background:#fff}.fk.ye{background:var(--ye-l)}
+.fk .em{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:30px}
+.fk b{display:block;font:700 22px 'Fredoka';white-space:nowrap}
+.fk span{display:block;font-size:13px;font-weight:700;color:var(--slate)}
+.course .chart{height:clamp(260px,40vw,400px);border:var(--line);border-radius:20px;background:linear-gradient(180deg,#D9F6FF 0%,#F2FCFF 55%,#fff 100%);overflow:hidden}
+.scrub-row{display:flex;gap:12px;align-items:center;margin-top:10px}
+.scrub-row input{flex:1}
+#scrub{accent-color:var(--pk);height:36px}
+.course .banner{background:var(--ink);color:#fff;border-color:var(--ink)}
+.course .banner .pill{color:var(--ink)}
+.course .banner .pill.ink{background:var(--pk);color:var(--ink)}
+.course .banner p{color:#CFE3F2;font-weight:700}
+/* splits */
+.splits .seg button[aria-pressed=true]{background:#D12A5C}
+.sp-table{font-size:16px}
+.sp-table td:nth-child(3) b{font:700 20px 'Fredoka';color:#D12A5C}
+.sp-table td:nth-child(4){font-weight:800}
+.sp-table td:nth-child(2){min-width:170px}
+.sp-table tr.key td:first-child b{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--ye);border:2px solid var(--ink)}
+.share{margin-top:16px;padding:14px;border:3px dashed var(--ink);border-radius:18px;background:#fff}
+.share-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;font-size:17px}
+#stats-card .chip[aria-pressed=true]{background:#D12A5C;color:#fff}
+@media(max-width:560px){.loud{padding:16px 12px;border-radius:22px}.sp-table th:nth-child(2),.sp-table td:nth-child(2){min-width:0;white-space:normal}.sp-table .cue{display:none}.sp-table td,.sp-table th{padding:8px 4px}.sp-table td:nth-child(3) b{font-size:17px}.sp-table{font-size:14px}.sp-table tr.key td:first-child b{padding:2px 6px}}
 </style>
 <!-- SPEED: start fetching the login code while the page loads (account.js from the main site) -->
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -354,181 +451,144 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 </header>
 <div class="notice" id="r-notice" hidden><div></div></div>
 <main>
- <section class="quick" id="quick" aria-labelledby="qk-h">
-  <h2 id="qk-h">Your time in 30 seconds ⏱️</h2>
-  <div class="qk-tabs" role="group" aria-label="What do you know?">
-   <button type="button" class="on" data-qk="recent" aria-pressed="true">I've run a race lately</button>
-   <button type="button" data-qk="goal" aria-pressed="false">I know my goal time</button>
+ <!-- ============ 1 · YOUR PACE (always open, the star of the page) ============ -->
+ <section class="loud hero" id="g-plan" aria-labelledby="g-plan-h">
+  <div class="sec-h">
+   <span class="tag">Step 1 · Pace &amp; effort</span>
+   <h2 id="g-plan-h">Choose your pace or finish time</h2>
+   <p>Change either one: they stay in sync, and your splits adjust for the hills.</p>
   </div>
-  <div id="qk-recent">
-   <span class="label">My last race or time trial was</span>
-   <div class="qk-dist" role="group" aria-label="Distance of your last race">
-    <button type="button" data-km="4">4 km</button><button type="button" data-km="5" class="on">5 km</button><button type="button" data-km="8">8 km</button><button type="button" data-km="10">10 km</button><button type="button" data-km="21.1">21.1 km</button><button type="button" data-km="42.2">42.2 km</button>
+  <div class="hero-grid">
+   <div class="dial dial-pace">
+    <div class="dial-top"><span>🎯 Target pace</span><em>min / km</em></div>
+    <div class="pace-row">
+     <button type="button" class="nudge" data-nudge="-5" aria-label="5 seconds faster">−5s</button>
+     <input id="p-m" class="big-in" type="text" inputmode="numeric" maxlength="2" aria-label="Pace minutes">
+     <b>:</b>
+     <input id="p-s" class="big-in" type="text" inputmode="numeric" maxlength="2" aria-label="Pace seconds">
+     <button type="button" class="nudge" data-nudge="5" aria-label="5 seconds slower">+5s</button>
+    </div>
+    <p class="dial-sub">Avg speed <b id="o-speed" class="num">–</b></p>
    </div>
-   <label class="label" for="qk-t">and I finished in</label>
+   <div class="dial dial-slide">
+    <div class="slide-top"><span>3:00/km</span><b>⇠ Slide to adjust ⇢</b><span>15:00/km</span></div>
+    <input type="range" id="p-slider" min="180" max="900" step="1" aria-label="Pace slider">
+    <div class="row" style="justify-content:center">
+     <button type="button" class="chip" data-nudge="-1" aria-label="1 second faster">−1 sec/km</button>
+     <button type="button" class="chip" data-nudge="1" aria-label="1 second slower">+1 sec/km</button>
+    </div>
+   </div>
+   <div class="dial dial-time">
+    <div class="dial-top"><span>🏁 Target finish time</span><em id="o-dist">–</em></div>
+    <div class="hms">
+     <div><div class="step"><button type="button" data-st="h" data-d="-1" aria-label="Hour down">−</button><input id="g-h" inputmode="numeric" aria-label="Hours"><button type="button" data-st="h" data-d="1" aria-label="Hour up">+</button></div><span>hr</span></div>
+     <div><div class="step"><button type="button" data-st="m" data-d="-1" aria-label="Minute down">−</button><input id="g-m" inputmode="numeric" aria-label="Minutes"><button type="button" data-st="m" data-d="1" aria-label="Minute up">+</button></div><span>min</span></div>
+     <div><div class="step"><button type="button" data-st="s" data-d="-5" aria-label="5 seconds down">−</button><input id="g-s" inputmode="numeric" aria-label="Seconds"><button type="button" data-st="s" data-d="5" aria-label="5 seconds up">+</button></div><span>sec</span></div>
+    </div>
+    <p class="dial-sub">Finish clock <b id="o-tod" class="num">–</b></p>
+   </div>
   </div>
-  <div id="qk-goal" hidden><label class="label" for="qk-t">My goal finish time</label></div>
-  <div class="qk-row">
-   <input id="qk-t" class="plain" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 28:30 or 1:55:00">
-   <button type="button" class="btn pk" id="qk-go">Show my time</button>
-  </div>
-  <p class="qk-err" id="qk-err" aria-live="polite"></p>
-  <div class="qk-out" id="qk-out" hidden aria-live="polite">
-   <span id="qk-lab">Your predicted time</span>
-   <b id="qk-time" class="num">–</b>
-   <span id="qk-sub"></span>
-   <div class="qk-btns"><a class="btn dark sm" href="#p-splits" id="qk-splits">See my km splits</a><a class="btn sm ye" href="#p-share">Save or print my plan</a></div>
+  <b id="o-pace" hidden></b>
+  <div class="quick-goals"><span>Quick goals:</span><div class="chips" id="goal-chips"></div></div>
+  <div class="strat">
+   <span class="strat-lbl">Strategy</span>
+   <div class="strat-btns" id="strat-chips" role="group" aria-label="Pacing strategy">
+    <button type="button" class="chip" data-strat="effort">❤️ Even effort</button>
+    <button type="button" class="chip" data-strat="negative">🚀 Negative split</button>
+    <button type="button" class="chip" data-strat="flat">➖ Even pace</button>
+   </div>
+   <p class="strat-help" id="strat-help"></p>
   </div>
  </section>
- <section class="stepg" id="g-plan" aria-labelledby="g-plan-h">
-  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">1</span><div><h2 id="g-plan-h">Plan your race</h2><p>Fine-tune your goal and pacing</p></div></div>
-  <div class="stepg-grid">
-  <div class="card" id="pr-card">
-   <h2>Predict from my Run Diary</h2>
-   <p class="muted" style="margin:0">One tap: we use your recent runs from your <a href="https://runnersplayground.com/#diary">Run Diary</a> to predict your time for <b id="pr-race">this race</b>, including its hills and the race-morning heat.</p>
+
+ <!-- two slim banners -->
+ <div class="slims">
+  <div class="card fold slim tq" id="pr-card">
+   <h2>📓 Import my pace from my Run Diary</h2>
+   <p class="muted" style="margin:0">We use your recent runs from your <a href="https://runnersplayground.com/#diary">Run Diary</a> to suggest a pace for <b id="pr-race">this race</b>, with its hills and the race-morning heat.</p>
    <div class="row" style="margin-top:12px">
     <button type="button" class="btn sm ye" id="pr-diary" hidden>📓 Use my diary runs</button>
-    <button type="button" class="btn pk" id="pr-quest">📓 Predict from my diary</button>
+    <button type="button" class="btn pk" id="pr-quest">📓 Get my suggested pace</button>
    </div>
    <div class="pr-runs" id="pr-runs" hidden></div>
    <p class="muted" id="pr-info" aria-live="polite" style="margin:10px 0 0;font-weight:700"></p>
    <p class="muted" id="pr-err" aria-live="polite" style="margin:10px 0 0;color:var(--pk-d);font-weight:800"></p>
    <div class="pr-out" id="pr-out" hidden aria-live="polite">
-    <div class="top"><span id="pr-lab">Your predicted time</span><b id="pr-final" class="num">–</b><span id="pr-range"></span></div>
+    <div class="top"><span>Your suggested pace</span><b id="pr-pace" class="num">–</b><span><span id="pr-lab">Your predicted time</span>: <b id="pr-final" class="num" style="display:inline;font-size:inherit;color:#fff">–</b></span><br><span id="pr-range"></span></div>
     <div class="pr-steps">
      <div><b id="pr-flat" class="num">–</b>on a flat road</div>
      <div><b id="pr-hill" class="num">–</b><span id="pr-hill2">on this course</span></div>
      <div><b id="pr-heat" class="num">–</b><span id="pr-heat2">with race-day heat</span></div>
     </div>
     <p class="pr-fit" id="pr-fit" hidden></p>
-    <div class="foot"><span class="muted" style="font-weight:700">An estimate, not a promise. Races and hard runs count most.</span><button type="button" class="btn dark sm" id="pr-use">Use as my goal</button></div>
+    <div class="foot"><span class="muted" style="font-weight:700">An estimate, not a promise. Races and hard runs count most.</span><button type="button" class="btn dark sm" id="pr-use">✔ Use this pace</button></div>
    </div>
   </div>
-  <div class="card">
-   <h2>Set or change my goal time</h2>
-   <span class="label">Finish time</span>
-   <div class="hms">
-    <div><div class="step"><button type="button" data-st="h" data-d="-1" aria-label="Hour down">−</button><input id="g-h" inputmode="numeric" aria-label="Hours"><button type="button" data-st="h" data-d="1" aria-label="Hour up">+</button></div><span>hours</span></div>
-    <div><div class="step"><button type="button" data-st="m" data-d="-1" aria-label="Minute down">−</button><input id="g-m" inputmode="numeric" aria-label="Minutes"><button type="button" data-st="m" data-d="1" aria-label="Minute up">+</button></div><span>min</span></div>
-    <div><div class="step"><button type="button" data-st="s" data-d="-5" aria-label="5 seconds down">−</button><input id="g-s" inputmode="numeric" aria-label="Seconds"><button type="button" data-st="s" data-d="5" aria-label="5 seconds up">+</button></div><span>sec</span></div>
-   </div>
-   <span class="label">Or set your average pace (min/km)</span>
-   <div class="pace-row">
-    <input id="p-m" class="plain" type="text" inputmode="numeric" maxlength="2" aria-label="Pace minutes">
-    <b>:</b>
-    <input id="p-s" class="plain" type="text" inputmode="numeric" maxlength="2" aria-label="Pace seconds">
-    <span class="muted" style="font-weight:800">/km</span>
-   </div>
-   <div class="chips" style="margin-top:8px">
-    <button type="button" class="chip" data-nudge="-5" aria-label="5 seconds faster">−5s</button>
-    <button type="button" class="chip" data-nudge="-1" aria-label="1 second faster">−1s</button>
-    <button type="button" class="chip" data-nudge="1" aria-label="1 second slower">+1s</button>
-    <button type="button" class="chip" data-nudge="5" aria-label="5 seconds slower">+5s</button>
-   </div>
-   <input type="range" id="p-slider" min="180" max="900" step="1" aria-label="Pace slider">
-   <span class="label">Quick goals</span>
-   <div class="chips" id="goal-chips"></div>
-   <div class="big">
-    <div><b id="o-pace" class="num">–</b><span>avg pace /km</span></div>
-    <div><b id="o-speed" class="num">–</b><span>speed</span></div>
-    <div><b id="o-tod" class="num">–</b><span>finish clock time</span></div>
-   </div>
-   <a class="btn sm ye" id="tp-go" href="https://runnersplayground.com/#diary" hidden style="margin-top:14px">🤝 Train for this goal</a>
-   <p class="muted" id="tp-go-txt" hidden style="margin:8px 0 0;font-size:14px;font-weight:700">Get a free day-by-day plan to this goal from your training partner.</p>
-  </div>
-  <div class="card">
-   <h2>How to spread my effort</h2>
-   <div class="chips" id="strat-chips">
-    <button type="button" class="chip" data-strat="effort">Even effort</button>
-    <button type="button" class="chip" data-strat="flat">Even pace</button>
-    <button type="button" class="chip" data-strat="negative">Negative split</button>
-    <button type="button" class="chip" data-strat="quadsaver">Quad saver</button>
-    <button type="button" class="chip" data-strat="bank">Bank time downhill</button>
-   </div>
-   <p class="muted" id="strat-help" style="margin:10px 0 0"></p>
-   <details class="more">
-    <summary>⚙️ More settings: weight, cadence, pace bus name</summary>
-   <label class="label" for="mass">Your weight <span id="mass-v" class="num"></span></label>
-   <input type="range" id="mass" min="40" max="120" step="1">
-   <label class="label" for="cad">Your normal cadence <span id="cad-v" class="num"></span></label>
-   <input type="range" id="cad" min="150" max="200" step="1">
-   <label class="label" for="bus">Runner or pace bus name (for sharing)</label>
-   <input type="text" id="bus" maxlength="40" placeholder="e.g. Sub-55 bus">
-   </details>
-  </div>
+  <a class="slim-link ye" id="tp-go" href="https://runnersplayground.com/#diary" hidden>
+   <span class="em" aria-hidden="true">🤝</span>
+   <span class="txt"><b>Train for this goal</b><small id="tp-go-txt">A free day-by-day plan to this finish time</small></span>
+   <span class="arr" aria-hidden="true">→</span>
+  </a>
  </div>
+
+ <!-- ============ 2 · COURSE (always open, big and bright) ============ -->
+ <section class="loud course" id="p-course" aria-labelledby="c-title">
+  <div class="sec-h">
+   <span class="tag pk">Step 2 · Course elevation &amp; profile</span>
+   <h2 id="c-title">The course</h2>
+  </div>
+  <div class="fun-kpis">
+   <div class="fk pk"><span class="em" aria-hidden="true">⛰️</span><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
+   <div class="fk tq"><span class="em" aria-hidden="true">🏃</span><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
+   <div class="fk ye"><span class="em" aria-hidden="true">🌡️</span><b id="k-heat" class="num">–</b><span id="k-heat2">race-morning weather</span></div>
+  </div>
+  <div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Course elevation profile coloured by gradient"></canvas></div>
+  <div class="legend"><span><i style="background:#FF5C8A"></i>uphill</span><span><i style="background:#FFD23F"></i>flat</span><span><i style="background:#2EC4B6"></i>downhill</span><span>🏃 you</span></div>
+  <div class="scrub-row">
+   <label class="sr-only" for="scrub">Move along the course</label>
+   <input type="range" id="scrub" min="0" max="219" value="0">
+   <button type="button" class="btn pk" id="b-ghost">▶ Run my race</button>
+  </div>
+  <div class="banner" id="banner"></div>
  </section>
 
- <section class="stepg ye" id="g-race" aria-labelledby="g-race-h">
-  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">2</span><div><h2 id="g-race-h">Race day</h2><p>Your plan for the road</p></div></div>
-  <div class="stepg-grid">
-  <div class="card wide" id="p-splits">
-   <h2>My km splits <span class="pill ink" id="sp-chip" style="font-size:13px;vertical-align:middle">–</span></h2>
-   <div class="scroll">
-    <table>
-     <thead><tr><th>Km</th><th>Section</th><th>Grade</th><th>Pace</th><th class="hide-sm">vs avg</th><th>Clock</th><th class="hide-sm">Time of day</th><th class="hide-sm">Effort</th><th class="hide-sm">Cadence</th><th class="hide-sm">Quads</th></tr></thead>
-     <tbody id="sp-body"></tbody>
-    </table>
-   </div>
-   <p class="muted">Tap a km to see it on the course.</p>
+ <!-- ============ 3 · SPLITS (always open) ============ -->
+ <section class="loud splits" id="p-splits" aria-labelledby="sp-h">
+  <div class="sec-h">
+   <span class="tag ye">Step 3 · Your personalised splits</span>
+   <h2 id="sp-h">Your race plan <span class="pill ink" id="sp-chip">–</span></h2>
   </div>
-  <div class="card wide">
-   <h2>Hills on the course</h2>
-   <div class="chart" id="chart"><canvas id="cv" role="img" aria-label="Course elevation profile coloured by gradient"></canvas></div>
-   <div class="legend"><span><i style="background:#0B9488"></i>downhill</span><span><i style="background:#0F2236"></i>flat</span><span><i style="background:#FF5C8A"></i>uphill</span><span><i style="background:#FFD23F;border:1px solid #0F2236"></i>you are here</span></div>
-   <label class="label" for="scrub">Move along the course</label>
-   <input type="range" id="scrub" min="0" max="219" value="0">
-   <div class="kpis" style="margin-top:14px">
-    <div class="kpi"><b id="k-elev" class="num">–</b><span id="k-net">climb / drop</span></div>
-    <div class="kpi"><b id="k-gap" class="num">–</b><span>flat-road equivalent pace</span></div>
-    <div class="kpi hl"><b id="k-heat" class="num">–</b><span id="k-heat2">race-morning weather</span></div>
-   </div>
-   <div class="tele">
-    <div><b id="t-km" class="num">–</b><span>where</span></div>
-    <div><b id="t-grade" class="num">–</b><span>gradient</span></div>
-    <div><b id="t-pace" class="num">–</b><span>planned pace</span></div>
-    <div><b id="t-wx" class="num">–</b><span>weather then</span></div>
-   </div>
-   <div class="banner" id="banner"></div>
-   <details class="more">
-    <summary>📊 For the stats lovers</summary>
-    <p class="muted" style="margin:8px 0 0">Reshape the hills to test a "what if", watch a ghost pacer run your plan, and see how hard the course is on your legs.</p>
-   <div class="chart-head" style="margin-top:10px">
-    <div class="row">
-     <div class="seg sm" role="group" aria-label="Chart mode">
-      <button type="button" id="m-inspect" aria-pressed="true">Inspect</button>
-      <button type="button" id="m-sculpt" aria-pressed="false">Reshape</button>
-     </div>
-     <button type="button" class="btn sm" id="b-ghost">Ghost pacer</button>
-     <button type="button" class="btn sm" id="b-reset">Reset</button>
-    </div>
-   </div>
-    <div class="kpis" style="margin-top:12px">
-    <div class="kpi"><b id="k-quad" class="num">–</b><span id="k-quad2">quad load</span></div>
-    <div class="kpi"><b id="k-cal" class="num">–</b><span>energy</span></div>
-    </div>
-    <div class="tele">
-    <div><b id="t-bio" class="num">–</b><span>cadence · stride</span></div>
-    </div>
-   </details>
+  <div class="seg" role="group" aria-label="Which splits to show">
+   <button type="button" id="sp-key" aria-pressed="true">📍 Main splits</button>
+   <button type="button" id="sp-all" aria-pressed="false">📊 Every km</button>
   </div>
-  <div class="card" id="p-share">
-   <h2>Save or print my plan</h2>
+  <div class="scroll" style="margin-top:12px">
+   <table class="sp-table">
+    <thead><tr><th>Km</th><th>Where</th><th>Pace</th><th>On the clock</th><th class="hide-sm">Time of day</th></tr></thead>
+    <tbody id="sp-body"></tbody>
+   </table>
+  </div>
+  <p class="muted" style="margin:8px 0 0">Tap a split to see it on the course.</p>
+  <div class="share" id="p-share">
+   <div class="share-h"><b>📤 Share or print my plan</b>
+    <div class="seg sm" role="group" aria-label="What to share">
+     <button type="button" id="shr-key" aria-pressed="true">Main splits</button>
+     <button type="button" id="shr-all" aria-pressed="false">Km by km</button>
+    </div>
+   </div>
    <div class="row">
-    <button type="button" class="btn wa" id="b-share">Share to WhatsApp</button>
+    <button type="button" class="btn wa" id="b-share">WhatsApp</button>
     <button type="button" class="btn ye" id="b-band">Wrist band</button>
     <button type="button" class="btn" id="b-copy">Copy plan</button>
     <button type="button" class="btn" id="b-link">Copy link</button>
    </div>
   </div>
- </div>
  </section>
 
- <section class="stepg pk" id="g-join" aria-labelledby="g-join-h">
-  <div class="stepg-h"><span class="stepg-n" aria-hidden="true">3</span><div><h2 id="g-join-h">Join in</h2><p>Add your goal and see who else is running</p></div></div>
-  <div class="stepg-grid">
-  <div class="card">
-   <h2 id="lb-title">Show me on the leaderboard</h2>
+ <!-- ============ the rest: slim banners at the bottom ============ -->
+ <div class="slims">
+  <div class="card fold slim pk" id="lb-card">
+   <h2 id="lb-title">🏆 Show me on the leaderboard</h2>
    <div id="lb-off" hidden><p style="margin:0" id="lb-off-msg"></p></div>
    <div class="lb-grid" id="lb-on">
     <form id="goal-form">
@@ -550,7 +610,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
      <p class="muted" style="margin:6px 0 0">Category and age group are only used for the leaderboard filters. They don't show next to your name.</p>
      <span class="label">Distance and goal</span>
      <p style="margin:0;font-weight:800" id="f-summary">–</p>
-     <p class="muted" style="margin:4px 0 12px">Comes from your plan above. Change it there.</p>
+     <p class="muted" style="margin:4px 0 12px">Comes from your pace above. Change it there.</p>
      <div id="f-actual" hidden>
       <span class="label">Your actual finish time</span>
       <div class="hms" style="margin-bottom:12px">
@@ -589,8 +649,51 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <table><thead><tr><th>#</th><th>Runner</th><th>Distance</th><th>Goal</th><th>Actual</th><th>vs goal</th></tr></thead><tbody id="lb-body"></tbody></table>
    </div>
   </div>
+
+  <div class="card fold slim ink" id="stats-card">
+   <h2>📊 For the stat lovers</h2>
+   <span class="label" style="margin-top:0">More pacing strategies</span>
+   <div class="chips" id="strat-more">
+    <button type="button" class="chip" data-strat="quadsaver">🦵 Quad saver</button>
+    <button type="button" class="chip" data-strat="bank">🏦 Bank time downhill</button>
+   </div>
+   <span class="label">Where the runner is on the course</span>
+   <div class="tele" style="margin-top:0">
+    <div><b id="t-km" class="num">–</b><span>where</span></div>
+    <div><b id="t-grade" class="num">–</b><span>gradient</span></div>
+    <div><b id="t-pace" class="num">–</b><span>planned pace</span></div>
+    <div><b id="t-wx" class="num">–</b><span>weather then</span></div>
+    <div><b id="t-bio" class="num">–</b><span>cadence · stride</span></div>
+   </div>
+   <div class="kpis" style="margin-top:12px">
+    <div class="kpi"><b id="k-quad" class="num">–</b><span id="k-quad2">quad load</span></div>
+    <div class="kpi"><b id="k-cal" class="num">–</b><span>energy</span></div>
+   </div>
+   <span class="label">Play with the hills</span>
+   <p class="muted" style="margin:0 0 8px">Reshape the course chart to test a "what if", then tap Reset.</p>
+   <div class="row">
+    <div class="seg sm" role="group" aria-label="Chart mode">
+     <button type="button" id="m-inspect" aria-pressed="true">Inspect</button>
+     <button type="button" id="m-sculpt" aria-pressed="false">Reshape</button>
+    </div>
+    <button type="button" class="btn sm" id="b-reset">Reset</button>
+   </div>
+   <span class="label">My settings</span>
+   <label class="label" for="mass" style="margin-top:4px">Your weight <span id="mass-v" class="num"></span></label>
+   <input type="range" id="mass" min="40" max="120" step="1">
+   <label class="label" for="cad">Your normal cadence <span id="cad-v" class="num"></span></label>
+   <input type="range" id="cad" min="150" max="200" step="1">
+   <label class="label" for="bus">Runner or pace bus name (for sharing)</label>
+   <input type="text" id="bus" maxlength="40" placeholder="e.g. Sub-55 bus">
+   <span class="label">The full km table</span>
+   <div class="scroll">
+    <table>
+     <thead><tr><th>Km</th><th>Section</th><th>Grade</th><th>Pace</th><th>vs avg</th><th>Clock</th><th>Time of day</th><th>Effort</th><th>Cadence</th><th>Quads</th></tr></thead>
+     <tbody id="sp-full"></tbody>
+    </table>
+   </div>
+  </div>
  </div>
- </section>
 
  <p class="req-line">Don't see your race, or know its real route? <a href="#req-card">Request a race or route</a></p>
   <div class="card" id="req-card" hidden>
@@ -697,7 +800,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 </div>
 <script src="races.js"></script>
 <script src="races-calendar.js"></script>
-<script src="pacer.js?v=20261203a"></script>
+<script src="pacer.js?v=20261207a"></script>
 <!-- member login: the same code and settings as the main site -->
 <script src="https://runnersplayground.com/firebase-config.js"></script>
 <script type="module" src="https://runnersplayground.com/account.js"></script>
