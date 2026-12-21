@@ -855,8 +855,8 @@ $('pr-quest').addEventListener('click', async () => {
     }).sort((a, b) => b.score - a.score).slice(0, 5);
     if (!pick.length) {
       info.innerHTML = j.hasQuest
-        ? 'No runs with a <b>time</b> from the last 6 weeks on this phone yet. Save a few in your <a href="https://runnersplayground.com/#diary">Run Diary</a> (add the effort), or type them in below.'
-        : 'No diary runs found. <a href="#" data-login>Log in</a>, or save a few runs (with your time) in your <a href="https://runnersplayground.com/#diary">Run Diary</a> first.';
+        ? 'No runs with a <b>time</b> from the last 6 weeks on this phone yet. No problem: just type one recent time above.'
+        : 'No diary runs on this phone. No problem: just type one recent time above (or <a href="#" data-login>log in</a> if your runs are in your account).';
       return;
     }
     P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(r.km), t: fmtDur(r.t), e: EFFORT[r.e] ? r.e : 'steady', c: '' }));
@@ -890,6 +890,35 @@ $('pr-diary').addEventListener('click', async () => {
     info.textContent = "Couldn't load your diary runs right now. Check your connection and try again.";
   } finally { btn.disabled = false; }
 });
+/* One recent run (no diary needed): pick a distance, type the time, get the prediction.
+   The run counts as a race effort. Remembered on this phone only. */
+const ONE = store.get('one') || { km: '5', t: '' };
+const oneKm = () => ONE.km === 'other' ? parseFloat(String($('pr-other').value).replace(',', '.')) : parseFloat(ONE.km);
+function drawOne() {
+  document.querySelectorAll('#pr-km .chip').forEach(c => c.setAttribute('aria-pressed', c.dataset.km === ONE.km));
+  $('pr-other-wrap').hidden = ONE.km !== 'other';
+  $('pr-time').placeholder = { '5': '28:30', '10': '58:00', '21.1': '2:05:00' }[ONE.km] || '45:00';
+}
+$('pr-km').addEventListener('click', e => { const c = e.target.closest('[data-km]'); if (!c) return; ONE.km = c.dataset.km; drawOne(); (ONE.km === 'other' ? $('pr-other') : $('pr-time')).focus(); });
+function predictOne() {
+  const info = $('pr-info'), err = $('pr-err'); err.textContent = ''; info.textContent = '';
+  const d = oneKm(), raw = $('pr-time').value.trim(), t = readTime(raw);
+  if (!(d >= 1 && d <= 60)) { err.textContent = 'Type the distance of your run in km (1 to 60).'; $('pr-other').focus(); return; }
+  if (!t) { err.textContent = 'Type your time, e.g. 28:30 or 1:58:20.'; $('pr-time').focus(); return; }
+  const pace = t / d;
+  if (pace < 150 || pace > 1080) { err.textContent = 'That time looks off for ' + d + ' km. Check the minutes and seconds (use h:mm:ss for an hour or more).'; $('pr-time').focus(); return; }
+  ONE.t = raw; if (ONE.km === 'other') ONE.other = String(d); store.set('one', ONE);
+  P.runs = [{ d: String(d), t: fmtDur(t), e: 'race', c: '' }]; P.base = null; store.set('runs', P.runs); store.set('base', null);
+  drawRuns(); P.on = true; showPred();
+  info.textContent = S.dist.km / d > 4
+    ? 'That\'s a big jump from ' + d + ' km to ' + S.dist.label + ', so treat this as a rough guide. A recent longer run (like a 21.1 km) gives a better guess.'
+    : 'Tap "Use this pace" to set your splits.';
+}
+$('pr-go').addEventListener('click', predictOne);
+['pr-time', 'pr-other'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); predictOne(); } }));
+if (ONE.t) $('pr-time').value = ONE.t;
+if (ONE.other) $('pr-other').value = ONE.other;
+drawOne();
 $('pr-info').addEventListener('click', e => { if (e.target.closest('[data-login]')) { e.preventDefault(); window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); } });
 $('pr-use').addEventListener('click', () => { if (!P.res) return; setGoal(P.res); toast('Goal set to ' + fmtDur(P.res) + '. Your splits are ready!'); });
 drawRuns(); if (validRuns().length) P.on = true;
@@ -947,7 +976,7 @@ $('ch-list').addEventListener('click', e => {
     c.classList.toggle('shut', !open);
     c.querySelector('.card-tog').setAttribute('aria-expanded', open);
     c.querySelector('.card-tog').setAttribute('aria-label', (open ? 'Close ' : 'Open ') + c.dataset.title);
-    if (open && c.id === 'pr-card' && $('pr-out').hidden && !c.dataset.tried) { c.dataset.tried = 1; $('pr-quest').click(); }
+    if (open && c.id === 'pr-card' && $('pr-out').hidden && !c.dataset.tried) { c.dataset.tried = 1; setTimeout(() => $('pr-time').focus({ preventScroll: true }), 50); }
   };
   cards.forEach((c, i) => {
     const h = c.querySelector('h2'); if (!h) return;
