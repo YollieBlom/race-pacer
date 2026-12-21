@@ -93,7 +93,9 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 <main class="wrap">
 ${body}
 </main>
+<div id="ad-slot" hidden></div>
 <footer class="foot"><div class="in"><p><a href="https://runnersplayground.com/">Home</a><a href="https://runnersplayground.com/about.html">About</a><a href="https://runnersplayground.com/contact.html">Contact</a><a href="https://runnersplayground.com/privacy.html">Privacy</a></p><p>© ${year(today)} The Runners Playground. All rights reserved.</p></div></footer>
+<script src="/ad.js" defer></script>
 </body>
 </html>
 `;
