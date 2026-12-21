@@ -13,6 +13,7 @@ const SITE = 'https://pacer.runnersplayground.com';
 global.window = {};
 require(path.join(ROOT, 'races.js'));
 require(path.join(ROOT, 'races-calendar.js'));
+require(path.join(ROOT, 'profiles.js'));          /* mapped course hills from gpx/ */
 const RACES = window.RACES.filter(r => r.id && r.date).sort((a, b) => a.date.localeCompare(b.date));
 const PROV = { MP: 'Mpumalanga', GP: 'Gauteng', WC: 'Western Cape', KZN: 'KwaZulu-Natal', EC: 'Eastern Cape', FS: 'Free State', NW: 'North West', NC: 'Northern Cape', LP: 'Limpopo' };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
