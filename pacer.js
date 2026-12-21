@@ -142,7 +142,7 @@ const tpLink = () => {
   b.dataset.next = up ? '' : '1';
   if (!up) { b.href = '#'; return; }
   const p = new URLSearchParams({ tp: 1, race: S.race.id, rn: S.race.name, rd: S.race.date, km: S.dist.km, dl: S.dist.label || '', goal: Math.round(S.goal) });
-  b.href = (window.TRP_MAIN || 'https://runnersplayground.com/') + '?' + p + '#diary';
+  b.href = (window.TRP_MAIN || 'https://runnersplayground.com/') + '?' + p + '#tools';
 };
 /* main splits: a handful of stretches ending at landmarks / quarter points, instead of every km */
 const keyGroups = () => {
@@ -1006,7 +1006,7 @@ $('ch-list').addEventListener('click', e => {
 })();
 
 /* ---------- remember + boot ---------- */
-/* ---------- saved races: "☆ Save race" → My races in the Run Diary (members, saved in their account) ---------- */
+/* ---------- saved races: "☆ Save race" → My races on the Tools page (members, saved in their account) ---------- */
 let SAVED = new Map(), savedTimer = null;
 const savedDoc = () => ({ id: S.race.id, name: S.race.name, date: S.race.date || '', province: S.race.province || '', venue: S.race.venue || '', d: S.dist.key, label: S.dist.label, km: S.dist.km, goal: Math.round(S.goal) });
 const sameSaved = (a, b) => a && b && a.d === b.d && Math.abs((a.goal || 0) - (b.goal || 0)) < 1;
@@ -1015,7 +1015,7 @@ function paintSave() {
   const b = $('save-btn'); if (!b || !S.race) return;
   const on = SAVED.has(S.race.id);
   b.setAttribute('aria-pressed', on); b.innerHTML = on ? '★ Saved' : '☆ Save race';
-  b.title = on ? 'In My races in your Run Diary. Tap to remove.' : 'Save this race to My races in your Run Diary';
+  b.title = on ? 'In My races on the Tools page. Tap to remove.' : 'Save this race to My races on the Tools page';
 }
 const loadSaved = async () => {
   const a = acct(); SAVED = new Map();
@@ -1033,13 +1033,13 @@ const queueSavedUpdate = () => {
 };
 $('save-btn') && $('save-btn').addEventListener('click', async () => {
   const a = acct();
-  if (!a) { saveMsg('Log in to save races to your Run Diary.'); window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); return; }
+  if (!a) { saveMsg('Log in to save races to My races.'); window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); return; }
   const doc = savedDoc(), was = SAVED.has(doc.id);
   if (was) SAVED.delete(doc.id); else SAVED.set(doc.id, doc);
   paintSave();
   try {
     if (was) { await a.unsaveRace(doc.id); saveMsg('Removed from My races.'); }
-    else { await a.saveRace(doc); saveMsg('Saved to My races in your Run Diary.'); }
+    else { await a.saveRace(doc); saveMsg('Saved to My races on the Tools page.'); }
   } catch (e) {
     if (was) SAVED.set(doc.id, doc); else SAVED.delete(doc.id);
     paintSave(); saveMsg('Could not save right now. Please try again.');
