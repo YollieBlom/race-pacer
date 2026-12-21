@@ -50,7 +50,7 @@
     race("quanis", "Quanis Race", "2027-01-16", "MP", "Communio Church, West Acres, Mbombela", [-25.47, 30.95],
       [d(10, "06:00"), d(4.9, "06:00")], { note: "First Lowveld road race of 2027: a great 10 km benchmark.", infoUrl: "https://legogotevillagers.co.za/local-races/quanis-race-2027/" }),
     race("shalom-half", "Shalom Half Marathon", "2027-01-23", "MP", "AJ Swanepoel Stadium, Ermelo", [-26.53, 29.98],
-      [d(21.1, "07:00"), d(10, "07:00"), d(4.9, "07:00")], { note: "Start time based on 2026." }),
+      [d(21.1, "07:00"), d(10, "07:00"), d(4.9, "07:00")], { infoUrl: "https://runningcalendar.co.za/events/shalom-half-marathon", entryUrl: "https://www.entryninja.com/events/84350-shalom-half-marathon-2027" }),
     race("blue-mining-mmc", "Blue Mining MMC 5-in-1", "2027-01-30", "MP", "Kanonkop High School, Middelburg", [-25.77, 29.46],
       [d(42.2, "06:00", { climb: 266 }), d(32, "06:10"), d(21.1, "06:10"), d(15, "06:20"), d(10, "06:20"), d(4.9, "06:30")],
       { note: "Very flat course apart from a few bridge crossings. Comrades & Cape100 qualifier.", infoUrl: "https://runningcalendar.co.za/events/mmc-5-in-1", entryUrl: "https://racepass.com/za/races/5-in-1-race" }),
@@ -58,8 +58,8 @@
       [d(42.2, "05:30", { cutoff: "6:30", climb: 664, note: "Easy first 5 km downhill, a long pull to km 15, then the big 6 km climb after km 22, mostly downhill to the finish." }),
        d(21.1, "06:00", { cutoff: "3:30" }), d(10, "06:00", { cutoff: "1:45" }), d(4.9, "06:00")],
       { note: "Point-to-point: buses leave 03:30–04:30 from Hoërskool Barberton and TUT Mbombela. Comrades & Cape100 qualifier.", infoUrl: "https://runningcalendar.co.za/events/run-the-city-of-mbombela-marathon" }),
-    race("power-of-love-night", "Power of Love Night Race", "2027-02-12", "MP", "Mbombela (2026: Hennie's, Hermansburg Rd)", [-25.45, 30.97],
-      [d(10, "18:00"), d(4.9, "18:00")], { note: "Valentine's week night race. Venue to be confirmed." }),
+    race("power-of-love-night", "Power of Love Night Race", "2027-02-12", "MP", "Hennie's Nelspruit Restaurant, Hermansburg Rd, Mbombela", [-25.45, 30.97],
+      [d(10, "18:00"), d(4.9, "18:00")], { note: "Valentine's week night race.", infoUrl: "https://runningcalendar.co.za/events/power-of-love-night-race" }),
     race("sasol-secunda", "Sasol Secunda Marathon", "2027-02-13", "MP", "Sasol Recreation Club, Secunda", [-26.52, 29.18],
       [d(42.2, "06:00", { climb: 353 }), d(21.1, "06:00"), d(10, "06:00"), d(5, "06:00")], { note: "Gently undulating. Comrades & Two Oceans qualifier. Start time based on 2026." }),
     race("assegaai", "Assegaai 3-in-1 Marathon", "2027-02-20", "MP", "Piet Retief Rugby Club, eMkhondo", [-27.00, 30.81],
@@ -257,13 +257,13 @@
 
     /* ---------------- WESTERN CAPE ---------------- */
     race("hope-family-night-run", "Hope Family Night Run", "2027-01-22", "WC", "Nelson Mandela University, Madiba Rd, George", [-33.96, 22.53],
-      [d(10, "18:30"), d(5, "18:30"), d(3, "18:30")], { kind: "trail", note: "Start times based on last year.", infoUrl: "https://runningcalendar.co.za/events/hope-church-night-trail-run" }),
+      [d(10, "18:30"), d(5, "18:30"), d(3, "18:30")], { kind: "trail", infoUrl: "https://runningcalendar.co.za/events/hope-church-night-trail-run" }),
     race("brackenfell-10km", "Nu Generation Homes 10km", "2027-01-23", "WC", "Meridian Pinehurst, Durbanville", [-33.84, 18.68],
-      [d(10, "07:00", { cutoff: "2:00" }), d(5, "07:15")], { note: "Start times based on last year.", infoUrl: "https://runningcalendar.co.za/events/brackenfell-10km" }),
+      [d(10, "07:00", { cutoff: "2:00" }), d(5, "07:15")], { infoUrl: "https://runningcalendar.co.za/events/brackenfell-10km" }),
     race("two-lagoons", "Two Lagoons", "2027-01-30", "WC", "Libertas Guest Farm, Hoekwil", [-33.97, 22.62],
-      [d(30, "06:00", { cutoff: "4:00" }), d(10, "06:30", { cutoff: "2:00" })], { infoUrl: "https://runningcalendar.co.za/events/two-lagoons" }),
+      [d(30, "06:00", { cutoff: "4:00" }), d(10, "06:30", { cutoff: "2:00" })], { infoUrl: "https://runningcalendar.co.za/events/two-lagoons", entryUrl: "https://racepass.com/za/races/two-lagoons-road-race" }),
     race("view-church-fun-run", "View Church Fun Run", "2027-01-30", "WC", "Tygerberg High School, Cape Town", [-33.90, 18.58],
-      [d(10, "08:00"), d(5, "08:15")], { infoUrl: "https://runningcalendar.co.za/events/view-church-fun-run" }),
+      [d(10, "08:00"), d(5, "08:15")], { infoUrl: "https://runningcalendar.co.za/events/view-church-fun-run", entryUrl: "https://www.entryninja.com/events/84524-view-church-fun-run" }),
     race("doodskis-berg", "Doodskis Berg", "2027-02-20", "WC", "Golf Club, Albertinia", [-34.20, 21.58],
       [d(21.1, "06:30"), d(10, "06:30")], { infoUrl: "https://runningcalendar.co.za/events/doodskis-berg" }),
     race("sanlam-10km", "Sanlam 10km", "2027-02-24", "WC", "Sanlam Head Office, Bellville", [-33.90, 18.63],
@@ -317,17 +317,17 @@
       { note: "Entry needs a sub-5:00 marathon (or sub-6:30 50 km) run by 7 March 2027. Qualifies you for Comrades & Cape100.", infoUrl: "https://www.twooceansmarathon.org.za/ultra-marathon/" }),
     race("cape-crusade", "Cape Crusade Trail Run", "2027-04-30", "WC", "Pineview, Western Cape", null,
       [d(60)], { kind: "trail" }),
-    race("false-bay-50", "False Bay 50km", "2027-05-01", "WC", "Gordon's Bay", [-34.16, 18.87],
-      [d(50), d(10)], { note: "Last weekend to qualify for Comrades. Comrades & Cape100 qualifier." }),
+    race("false-bay-50", "False Bay 50km", "2027-05-01", "WC", "Gordon's Bay Primary School, Gordon's Bay", [-34.16, 18.87],
+      [d(50, "06:30"), d(10, "07:30")], { note: "Last weekend to qualify for Comrades. Comrades & Cape100 qualifier.", infoUrl: "https://runningcalendar.co.za/events/false-bay-50km" }),
     race("cape-town-trail-peace", "Cape Town Trail & Peace Runs", "2027-05-22", "WC", "Cape Town Stadium precinct", [-33.90, 18.41],
       [d(41, null, { kind: "trail", climb: 2200 }), d(22, null, { kind: "trail", climb: 830 }), d(11, null, { kind: "trail", climb: 390 }), d(10, null, { label: "10 km Peace Run" }), d(5, null, { label: "5 km Peace Run" })],
       { note: "Mandatory trail gear on the mountain distances.", infoUrl: "https://capetownmarathon.com/" }),
     race("cape-town-marathon", "Sanlam Cape Town Marathon", "2027-05-23", "WC", "Cape Town Stadium / Beach Road, Mouille Point", [-33.92584, 18.42322],
       [d(42.2, null, { climb: 215, note: "Fast, flat city course with a modest late climb, highest point about 98 m near km 33." })],
       { note: "Two start areas: check your seeding for yours.", infoUrl: "https://capetownmarathon.com/" }),
-    race("mut", "Mountain Ultra-Trail (MUT) by UTMB", "2027-05-27", "WC", "George", [-33.96, 22.46],
-      [d(163), d(98, null, { climb: 4850, cutoff: "25:00" }), d(58), d(44)],
-      { kind: "trail", note: "Staggered starts from Thu 27 to Sun 30 May. Outeniqua mountains: big climbs and technical descents.", infoUrl: "https://mut.utmb.world/", entryUrl: "https://in.njuko.com/2027-mountain-ultra-trail-by-utmb" }),
+    race("mut", "Mountain Ultra-Trail (MUT) by UTMB", "2027-05-28", "WC", "George", [-33.96, 22.46],
+      [d(163), d(98, null, { climb: 4850, cutoff: "25:00" }), d(58), d(44), d(25), d(11.9)],
+      { kind: "trail", note: "Staggered starts from Fri 28 May (Miler) to Sun 30 May (25 km and 11.9 km). Outeniqua mountains: big climbs and technical descents.", infoUrl: "https://mut.utmb.world/", entryUrl: "https://in.njuko.com/2027-mountain-ultra-trail-by-utmb" }),
     race("cape100", "Cape100", "2027-09-05", "WC", "Hermanus → Stellenbosch Winelands", [-34.42, 19.24],
       [d(100, "05:00", { cutoff: "15:00", goal: "13:30:00", goals: ["10:00:00", "11:30:00", "12:30:00", "13:30:00", "14:30:00"] })],
       { note: "The very first Cape100: a 100 km point-to-point road ultra. The route and its hills aren't published yet, so the profile is drawn flat for now. Qualifying window closes 30 June 2027.", infoUrl: "https://www.cape100.com/about", entryUrl: "https://www.entryninja.com/events/84567-cape100" }),
@@ -351,14 +351,36 @@
     race("27-for-freedom", "27 for Freedom", "2027-02-06", "WC", "Drakenstein Correctional Facility (R301), Paarl", [-33.79, 18.99],
       [d(27, "06:30", { cutoff: "4:00" }), d(10, "07:00", { cutoff: "3:30" }), d(5, "08:30", { label: "5 km run/walk" })], { infoUrl: "https://runningcalendar.co.za/events/27-for-freedom", entryUrl: "https://27ff.topevents.co.za/" }),
     race("grootvadersbosch-trail", "Grootvadersbosch Trail Run", "2027-02-13", "WC", "Grootvadersbosch Nature Reserve, Heidelberg", [-33.98, 20.82],
-      [d(30), d(14)], { kind: "trail", note: "Pre-entry only, capped at 120 runners. Start times not published yet.", infoUrl: "https://running.life/en/event/grootvadersbosch-trail-run", entryUrl: "https://www.entryninja.com/events/84584-grootvadersbosch-trail-run" }),
+      [d(30, "05:30"), d(14, "07:30")], { kind: "trail", note: "Pre-entry only, capped at 120 runners.", infoUrl: "https://running.life/en/event/grootvadersbosch-trail-run", entryUrl: "https://www.entryninja.com/events/84584-grootvadersbosch-trail-run" }),
     race("hermanus-trail", "Hermanus Trail Run", "2027-02-27", "WC", "Fernkloof Nature Reserve, Hermanus", [-34.42, 19.24],
       [d(35, "06:00"), d(25, "07:00"), d(15, "09:00"), d(18, "07:30", { label: "18 km beach run (Sun 28 Feb)" })], { kind: "trail", note: "Two days: 35/25/15 km on Saturday, 18 km beach run on Sunday. Combos of 53, 43 or 33 km over both days.", infoUrl: "https://racepass.com/za/races/hermanus-trail-run", entryUrl: "https://racepass.com/za/races/hermanus-trail-run" }),
+    /* new 21 Dec 2026 */
+    race("carnes-full-moon", "Carne's Full Moon Beach Run", "2026-12-23", "WC", "Wilderness Commons → NSRI Station 23, Wilderness", [-33.99, 22.58],
+      [d(21, null, { note: "Starts at Swartvlei." }), d(7, null, { note: "Starts at Kleinkrantz." })], { note: "Beach run at full moon. Register at Wilderness Commons.", infoUrl: "https://gotrail.run/en/event/carnes-full-moon-beach-run", entryUrl: "https://www.entryninja.com/events/84732-full-moon-beach-run" }),
+    race("lappiesbaai-10km", "Lappiesbaai 10km on the Beach", "2026-12-24", "WC", "Lappiesbaai Beach, Stilbaai", [-34.37, 21.43],
+      [d(10, "08:00"), d(5, "08:00")], { infoUrl: "https://racepass.com/za/races/lappiesbaai-10km-on-the-beach", entryUrl: "https://racepass.com/za/races/lappiesbaai-10km-on-the-beach" }),
+    race("tokai-manor-house", "Tokai Manor House Run", "2026-12-26", "WC", "Cape Academy of Maths, Science & Technology, Firgrove Way, Constantia", [-34.06, 18.44],
+      [d(16, "06:30"), d(8, "06:45")], { note: "Mixed tar and gravel through the Tokai greenbelts. Online entries have closed; late entries on race day.", infoUrl: "https://racepass.com/za/races/tokai-manor-house-run" }),
+    race("monties-trail", "Monties Cycles MTB & Trail Run Challenge", "2026-12-26", "WC", "Misty Valley Farm, Hartenbos, Mossel Bay", [-34.12, 22.10],
+      [d(12), d(6)], { kind: "trail", note: "Late entries at the venue.", infoUrl: "https://running.life/en/event/monties-cycles-mtb-trail-run-challenge", entryUrl: "https://www.entryninja.com/events/83037-monties-cycles-mtb-tr" }),
+    race("stilbaai-10km", "Stilbaai 10km (NSRI)", "2026-12-31", "WC", "Stilbaai West Beach parking → NSRI harbour, Stilbaai", [-34.38, 21.42],
+      [d(10), d(5)], { infoUrl: "https://running.life/en/event/stilbaai-10km", entryUrl: "https://www.entryninja.com/events/84625-stilbaai-10km-2026" }),
+    race("honingklip-new-year", "New Year Run – Honingklip", "2027-01-02", "WC", "Honingklip Farm, Botrivier Rd, Kleinmond", [-34.28, 19.12],
+      [d(14), d(7)], { kind: "trail", infoUrl: "https://running.life/en/event/honingklip-on-braaiday", entryUrl: "https://www.entryninja.com/events/84915-run-7km-or-14km-at-honingklip" }),
+    race("red-men-trail", "Red Men Trail Run", "2027-01-03", "WC", "Herold Wines, Herold, George", [-33.85, 22.47],
+      [d(18), d(12), d(5)], { kind: "trail", note: "On-site registration 05:30–06:40.", infoUrl: "https://gotrail.run/en/event/red-men-trail-run", entryUrl: "https://www.entryninja.com/events/84451-red-men-trail-run" }),
+    race("trailfun-simonsig", "TrailFun Summer Series – Simonsig", "2027-01-09", "WC", "Simonsig Wine Estate, Stellenbosch", [-33.87, 18.82],
+      [d(21), d(15), d(10), d(5)], { kind: "trail", note: "5 and 10 km are timed races; 15 and 21 km are relaxed runs.", infoUrl: "https://gotrail.run/en/event/trailfun-summer-series/2027-01-09", entryUrl: "https://www.entryninja.com/events/84973-summer-series-simonsig" }),
+    race("jordan-full-moon", "Jordan Full Moon Run", "2027-01-19", "WC", "Jordan Wine Estate, Stellenbosch", [-33.94, 18.74],
+      [d(10), d(5)], { kind: "trail", note: "Tuesday evening run at moonrise.", infoUrl: "https://gotrail.run/en/event/jordan-full-moon-run", entryUrl: "https://www.entryninja.com/events/84992-jordan-full-moon-run" }),
+    race("trailfun-delvera", "TrailFun Summer Series – DelVera", "2027-02-06", "WC", "DelVera Wine Estate, Stellenbosch", [-33.88, 18.83],
+      [d(21), d(15), d(10), d(5)], { kind: "trail", note: "The venue may change because of the harvest.", infoUrl: "https://gotrail.run/en/event/trailfun-summer-series/2027-02-06", entryUrl: "https://www.entryninja.com/events/84974-summer-series-delvera" }),
+
     /* ---------------- GAUTENG ---------------- */
     race("valentines-run-at-prison-break", "Valentines Run @ Prison Break", "2027-02-13", "GP", "Prison Break Market, Midrand", [-26.01, 28.03],
       [d(15, "07:30"), d(10, "07:30"), d(5, "07:30"), d(3, "07:30")], { infoUrl: "https://runningcalendar.co.za/events/valentines-run-at-prison-break" }),
     race("westgate-10km", "Westgate Family Run", "2027-02-14", "GP", "Westgate Shopping Centre, Roodepoort", [-26.17, 27.86],
-      [d(21.1, "06:00", { cutoff: "3:30" }), d(10, "06:00"), d(5, "06:15")], { infoUrl: "https://runningcalendar.co.za/events/westgate-10km" }),
+      [d(21.1, "06:00", { cutoff: "3:30" }), d(10, "06:00"), d(5, "06:15")], { infoUrl: "https://runningcalendar.co.za/events/westgate-10km", entryUrl: "https://secure.onreg.com/onreg2/front/step1.php?id=8142" }),
     race("pirates-half-marathon", "Pirates Half Marathon", "2027-02-21", "GP", "Pirates Club, Greenside, Johannesburg", [-26.15, 28.01],
       [d(21.1, "06:00")], { note: "Start times based on last year.", infoUrl: "https://runningcalendar.co.za/events/pirates-half-marathon" }),
     race("cradle-ultra-trail", "Cradle Ultra-Trail", "2027-03-06", "GP", "Cradle Boutique Hotel, Cradle of Humankind", [-25.92, 27.85],
@@ -399,7 +421,7 @@
     race("tshwane-north-ultra", "Tshwane North Ultra", "2027-04-17", "GP", "Akasia Community Hall, Pretoria", [-25.65, 28.10],
       [d(50, "06:00"), d(21.1, "06:00"), d(10, "06:00"), d(5, "06:00")], { note: "AGN league race." }),
     race("wally-hayward", "MiWay Wally Hayward Marathon", "2027-05-01", "GP", "Centurion Rugby Club, Centurion", [-25.86, 28.19],
-      [d(42.2, "06:30", { cutoff: "5:30", climb: 326 }), d(21.1, "06:30", { cutoff: "3:30" }), d(10, "07:00", { cutoff: "2:00" }), d(4.9)],
+      [d(42.2, "06:30", { cutoff: "5:30", climb: 326 }), d(21.1, "06:30", { cutoff: "3:30" }), d(10, "07:00", { cutoff: "2:00" }), d(4.9, "07:15")],
       { note: "Gentle double lap of Centurion highways. Last weekend to qualify for Comrades.", infoUrl: "https://runningcalendar.co.za/events/wally-hayward-marathon" }),
 
     /* ---- More Gauteng North races from the AGN 2027 fixture list (version 2, Nov 2026). No contact details. ---- */
@@ -514,7 +536,8 @@
     q("hillcrest-marathon", "Hillcrest Marathon", "2027-02-07", "KZN", "Old Main Road, Hillcrest", [-29.78, 30.76], "42.2 21.1", "05:00", { note: "Capped at 3,000 runners. No late or race-day entries.", entryUrl: "https://racepass.com/za/races/the-hillcrest-marathon" }),
     q("rbm-marathon", "RBM Marathon", "2027-02-13", "KZN", "Umhlathuze Sports Complex, Richards Bay", [-28.78, 32.04], "42.2 21.1 10", "05:00"),
     q("woodview-netrohix", "Woodview & Netrohix Race", "2027-02-14", "KZN", "Siphosethu School, Mount Edgecombe", [-29.70, 31.04], "21.1 10", "06:00"),
-    q("zabalaza-marathon", "Zabalaza Marathon", "2027-02-14", "KZN", "George Cato Primary School, Durban", [-29.86, 31.02], "42.2 21.1 10", "05:15"),
+    race("zabalaza-marathon", "Zabalaza Marathon", "2027-02-14", "KZN", "George Cato Primary School, Cato Ridge", [-29.73, 30.58],
+      [d(42.2, "05:15"), d(21.1, "05:15"), d(10, "05:30")], { infoUrl: "https://racepass.com/za/races/zabalaza-marathon", entryUrl: "https://racepass.com/za/races/zabalaza-marathon" }),
     q("mfundo-lushaba-half", "Mfundo Arnold Lushaba Half Marathon", "2027-02-21", "KZN", "Esibanini Sports Ground, Umzumbe", [-30.62, 30.50], "21.1 10", "06:00"),
     q("sydenham-challenge", "Sydenham Sport Club Challenge", "2027-02-21", "KZN", "Capel Road, Sydenham, Durban", [-29.83, 30.97], "32 16", "05:00"),
     race("werundbn-love2run", "WeRunDBN Love2Run", "2027-02-14", "KZN", "Suncoast Lawns, Durban", [-29.84, 31.04],
@@ -640,6 +663,12 @@
     T("inanda-trail", "Inanda Trail Run", "2027-12-05", "Inanda Adventure Park, Durban", [-29.70, 30.88], "18 10 5"),
     T("christmas-trail", "Christmas Trail Run", "2027-12-12", "Ground Cover, Curry's Post", [-29.40, 30.15], "10 5 3"),
 
+    /* new 21 Dec 2026 */
+    race("run-the-rivers", "Run the Rivers", "2027-01-30", "KZN", "Underberg, Southern Drakensberg", [-29.79, 29.49],
+      [d(21), d(18), d(14), d(8)], { kind: "trail", note: "Two-day event, 30–31 January: check which day your distance runs.", infoUrl: "https://gotrail.run/en/event/run-the-rivers", entryUrl: "https://events.myactive.co.za/event/39300/run-the-rivers-2027" }),
+    race("oxpecker-trail", "Oxpecker Trail Marathon", "2027-04-16", "KZN", "Race village near Winterton (Spioenkop / Tugela River)", [-28.80, 29.53],
+      [d(42), d(21)], { kind: "trail", note: "Race weekend 16–18 April: check which day your distance runs.", infoUrl: "https://running.life/en/event/oxpecker-trail-marathon", entryUrl: "https://theoxpecker.co.za/entries/enter-the-oxpecker-trail-marathon/" }),
+
     /* ---------------- EASTERN CAPE ---------------- */
     race("spring-into-summer-race", "Spring Into Summer Race", "2027-01-24", "EC", "Stutterheim Country Club, Stutterheim", [-32.57, 27.42],
       [d(15, "06:30"), d(5, "07:00")], { infoUrl: "https://runningcalendar.co.za/events/spring-into-summer-race", entryUrl: "https://racepass.com/za/races/15km-spring-run-5km-fun-run" }),
@@ -648,7 +677,7 @@
     race("back-to-school-half-marathon", "Back to School Race", "2027-02-07", "EC", "Myezo Park, Mthatha", [-31.59, 28.78],
       [d(10, "06:30"), d(5, "06:45"), d(2, "07:00")], { infoUrl: "https://runningcalendar.co.za/events/back-to-school-half-marathon", entryUrl: "https://entrytickets.net/backtoschool/" }),
     race("kiwane-resort-race", "Kiwane Resort Race", "2027-02-13", "EC", "Sandile Turn, Tsholomnqa, East London", [-33.09, 27.56],
-      [d(14, "07:00"), d(5, "07:00")], { note: "Start times based on last year.", infoUrl: "https://runningcalendar.co.za/events/kiwane-resort-race" }),
+      [d(14, "07:00"), d(5, "07:00")], { infoUrl: "https://runningcalendar.co.za/events/kiwane-resort-race" }),
     race("jumbo-beach-2-beach-fun-run", "Jumbo Beach 2 Beach Fun Run", "2027-02-20", "EC", "Esplanade, Quigney, East London", [-33.02, 27.92],
       [d(15), d(5)], { note: "Start times based on last year.", infoUrl: "https://runningcalendar.co.za/events/jumbo-beach-2-beach-fun-run" }),
     race("vuselela-half-marathon", "Vuselela Half Marathon", "2027-02-21", "EC", "Mthatha Health Club, Mthatha", [-31.59, 28.78],
@@ -690,6 +719,12 @@
       [d(42.2, "06:00"), d(21.1, "06:00"), d(10, "06:00")], { note: "Starts on the N6 near Macleantown. Cape100 qualifier. Entries not open yet.", infoUrl: "https://runningcalendar.co.za/events/buffalo-marathon" }),
     race("gqeberha-bay-ultra", "Gqeberha Bay Ultra", "2027-05-02", "EC", "Pollock Beach, Summerstrand, Gqeberha", [-33.98, 25.66],
       [d(50, "05:00"), d(21.1, "05:30"), d(10, "06:00"), d(5)], { note: "Entries not open yet.", infoUrl: "https://racepass.com/za/races/gqeberha-bay-ultra" }),
+    /* new 21 Dec 2026 */
+    race("qokolweni-16", "Qokolweni 16km", "2026-12-24", "EC", "Qokolweni SS School, Qokolweni, Mthatha", [-31.68, 28.78],
+      [d(16, "06:00"), d(10, "06:10"), d(5, "06:15")], { infoUrl: "https://runningcalendar.co.za/events/qokolweni-16km", entryUrl: "https://www.webtickets.co.za/v2/event.aspx?itemid=1603880072" }),
+    race("bay-by-bike-trail", "Bay by Bike Trail Run", "2027-03-07", "EC", "Baywest Mall (Entrance 4), Gqeberha", [-33.95, 25.48],
+      [d(20), d(10), d(5)], { kind: "trail", note: "Runs alongside an MTB race.", infoUrl: "https://gotrail.run/en/event/bay-by-bike-mtb-race-and-trail-run", entryUrl: "https://www.entryninja.com/events/84562-bay-by-bike" }),
+
     /* ---------------- NORTH WEST ---------------- */
     race("sun-city-gbv", "Sun City Run Against GBV", "2026-12-16", "NW", "Sun City", [-25.34, 27.09],
       [d(10), d(5)]),
@@ -704,8 +739,8 @@
     race("klerksdorp-marathon", "Klerksdorp Marathon", "2027-02-07", "NW", "Klerksdorp", [-26.85, 26.67],
       [d(42.2), d(21.1), d(10), d(5)], { note: "Cape100 qualifier." }),
     race("om-die-dam", "TROJAN Om Die Dam Ultra", "2027-03-20", "NW", "Hartbeespoort High School", [-25.75, 27.85],
-      [d(50, "06:00", { cutoff: "7:00", climb: 495, note: "Hilly, with the famous Saartjie's Nek climb." }), d(21.1, "06:00", { cutoff: "4:00" }), d(8, "06:00")],
-      { note: "Traffic into Hartbeespoort is very bad on race morning: arrive early. Cape100 qualifier.", infoUrl: "https://runningcalendar.co.za/events/om-die-dam-ultra-marathon" }),
+      [d(50, "06:00", { cutoff: "7:00", climb: 495, note: "Hilly, with the famous Saartjie's Nek climb." }), d(21.1, "06:00", { cutoff: "4:00", note: "Starts at NECSA Gate 3." }), d(8, "06:45")],
+      { note: "Traffic into Hartbeespoort is very bad on race morning: arrive early. All races finish at Hartbeespoort High School. Cape100 qualifier.", infoUrl: "https://omdiedammarathon.co.za/races", entryUrl: "https://omdiedammarathon.co.za/app/enter-race" }),
     race("n12-ultra", "N12 Ultra Marathon", "2027-05-01", "NW", "Klerksdorp", [-26.85, 26.67],
       [d(10)], { note: "Last weekend to qualify for Comrades. " + ULTRA_TBC }),
     race("maftown", "Maftown Marathon", "2027-05-08", "NW", "Mahikeng", [-25.86, 25.64],
@@ -717,7 +752,7 @@
 
     /* ---------------- FREE STATE ---------------- */
     race("bloemfontein-striders-night-race", "Bloemfontein Striders Night Race", "2027-01-27", "FS", "Boeremark, Langenhoven Park, Bloemfontein", [-29.09, 26.16],
-      [d(10, "18:30"), d(5, "18:45")], { infoUrl: "https://runningcalendar.co.za/events/bloemfontein-striders-night-race" }),
+      [d(10, "18:30"), d(5, "18:45")], { infoUrl: "https://runningcalendar.co.za/events/bloemfontein-striders-night-race", entryUrl: "https://racepass.com/za/races/bloemfontein-striders-night-race" }),
     race("anco-ultra-marathon", "Anco Ultra Marathon", "2027-02-20", "FS", "Welkom Public Swimming Pool, Welkom", [-27.98, 26.73],
       [d(48, "05:30"), d(32, "05:30"), d(16, "06:00"), d(10, "06:00"), d(4.6, "07:00")], { infoUrl: "https://runningcalendar.co.za/events/anco-ultra-marathon" }),
     race("pamoja", "Pamoja Marathon", "2027-01-23", "FS", "Tempe Sports Ground, Bloemfontein", [-29.12, 26.21],
@@ -728,6 +763,10 @@
       [d(42.2, "05:30"), d(21.1, "05:30"), d(10, "06:30"), d(5, "06:35")], { infoUrl: "https://runningcalendar.co.za/events/mimosa-mall-marathon", entryUrl: "https://www.entryninja.com/events/84652-mimosa-mall-marathon-2027" }),
     race("surrender-hill", "VKB Surrender Hill Marathon", "2027-03-06", "FS", "NG Kerk Fouriesburg", [-28.622114, 28.206803],
       [d(42.2), d(21.1), d(10), d(5)], { note: "Scenic, hilly out-and-back towards Clarens.", infoUrl: "https://racepass.com/za/races/surrender-hill-marathon" }),
+
+    /* new 21 Dec 2026 */
+    race("brandwaterkom-trail", "Brandwaterkom Unforgettable Trail (BUT)", "2027-01-02", "FS", "Oranje Guest Farm, Fouriesburg", [-28.62, 28.21],
+      [d(21), d(10), d(5)], { kind: "trail", infoUrl: "https://gotrail.run/en/event/brandwaterkom-unforgettable-trail", entryUrl: "https://www.entryninja.com/events/84721-but-2027" }),
 
     /* ---------------- LIMPOPO ---------------- */
     race("modimolle-race", "Modimolle Race", "2027-01-23", "LP", "Modimall, Modimolle", [-24.70, 28.41],
@@ -756,6 +795,9 @@
 
     race("nzhelele-valley", "Nzhelele Valley Festive Marathon", "2026-12-27", "LP", "Tshituni, Nzhelele", [-22.85, 30.20],
       [d(42.2, "05:30"), d(21.1, "05:30"), d(10, "05:30"), d(5, "05:30")], { note: "No race-day entries.", infoUrl: "https://racepass.com/za/races/nzhelele-valley-festive-marathon", entryUrl: "https://www.entryninja.com/events/84490-nzhelele-valley-marathon" }),
+    /* new 21 Dec 2026 */
+    race("magoebas-ultra", "Magoebas Ultra", "2027-03-20", "LP", "Haenertsburg / Magoebaskloof (race village at Krabbefontein)", [-23.94, 29.94],
+      [d(100), d(60), d(45), d(28), d(10)], { kind: "trail", note: "Three-day event, 20–22 March: check which day your distance runs. The 100 km starts in Haenertsburg village.", infoUrl: "https://running.life/en/event/magoebas-ultra", entryUrl: "https://www.entryninja.com/events/83960-magoebas-ultra" }),
     /* ---------------- NORTHERN CAPE ---------------- */
     race("magersfontein", "Magersfontein 25km", "2026-12-05", "NC", "Magersfontein, Kimberley", [-28.95, 24.70],
       [d(25), d(10)], { kind: "trail" }),
@@ -876,7 +918,14 @@
     "cradle-ultra-trail": "2027-03-04",
     "overberg-blue-crane-half-marathon": "2027-03-01",
     "vhembe-easter-half-marathon": "2027-03-24",
-    "laser-challenge": "2026-12-20"
+    "laser-challenge": "2026-12-20",
+    "zabalaza-marathon": "2027-02-08",
+    "woodview-netrohix": "2027-02-11",
+    "om-die-dam": "2027-01-31",
+    "mut": "2027-05-15",
+    "monties-trail": "2026-12-25",
+    "tokai-manor-house": "2026-12-09",
+    "run-the-rivers": "2027-01-25"
   };
   window.RACES.forEach(r => { const e = ENTRIES[r.id]; if (!e) return; if (/^\d{4}-\d\d-\d\d$/.test(e)) r.entriesClose = e; else r.entries = e; });
   window.PROVINCES = { MP: "Mpumalanga", GP: "Gauteng", WC: "Western Cape", KZN: "KwaZulu-Natal", EC: "Eastern Cape", FS: "Free State", NW: "North West", NC: "Northern Cape", LP: "Limpopo" };
