@@ -290,6 +290,21 @@ tr.turn td{background:var(--pk-l)}
 .rpe i{display:block;height:100%;background:var(--pk)}
 @media(max-width:640px){.hide-sm{display:none}}
 /* leaderboard */
+.bunch{border:var(--line);border-radius:18px;background:#fff;padding:16px;margin-bottom:20px}
+.bunch h3{margin:0;font-size:22px}
+.bunch .you{margin:6px 0 12px;font-weight:800;font-size:17px}
+.bunch .you mark{background:var(--pk);color:var(--ink);padding:0 6px;border-radius:8px}
+.bars{display:flex;flex-direction:column;gap:5px}
+.bar{display:grid;grid-template-columns:96px 1fr 34px;gap:8px;align-items:center;font-weight:800;font-size:13px}
+.bar i{display:block;height:20px;border:2px solid var(--ink);border-radius:999px;background:var(--tq);min-width:6px}
+.bar.me i{background:var(--pk)}
+.bar.me span{color:var(--pk-d)}
+.bar b{text-align:right}
+.clubs-out{margin-top:14px;padding-top:12px;border-top:2px dashed var(--mist)}
+.clubs-out ol{margin:6px 0 0;padding-left:22px;font-weight:700}
+.lb-filters summary{cursor:pointer;font-weight:900;padding:8px 0;color:var(--pk-d)}
+.show-me{display:flex;gap:10px;align-items:center;margin:14px 0 4px;font-weight:800;cursor:pointer}
+.show-me input{width:22px;height:22px;accent-color:var(--pk)}
 .lb-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start}
 .lb td:nth-child(2){min-width:120px}
 .lb tbody tr{cursor:default}
@@ -603,13 +618,15 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  <!-- ============ the rest: slim banners at the bottom ============ -->
  <div class="slims">
   <div class="card fold slim pk" id="lb-card">
-   <h2 id="lb-title">🏆 Show me on the leaderboard</h2>
+   <h2 id="lb-title">👟 Who's running my pace?</h2>
    <div id="lb-off" hidden><p style="margin:0" id="lb-off-msg"></p></div>
-   <div class="lb-grid" id="lb-on">
+   <div id="lb-on">
+   <div class="bunch" id="bunch" aria-live="polite"></div>
+   <div class="lb-grid">
     <form id="goal-form">
-     <label class="label" for="f-name">Your name</label>
-     <input type="text" id="f-name" maxlength="40" required autocomplete="name">
-     <label class="label" for="f-club">Club or group</label>
+     <h3 style="font-size:22px;margin:0 0 4px" id="f-head">Count me in</h3>
+     <p class="muted" style="margin:0 0 6px" id="f-sub">Add your goal to the count. <b>Nobody sees your name</b> unless you choose to show it.</p>
+     <label class="label" for="f-club">Club or group (optional)</label>
      <select id="f-club" class="pick"><option value="">Not in a club or group</option></select>
      <div id="f-newgrp" class="newgrp" hidden>
       <label class="label" for="f-ng-name" style="margin-top:0">Group name</label>
@@ -618,11 +635,16 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
       <input type="text" id="f-ng-town" maxlength="60" placeholder="e.g. Hazyview">
       <p class="muted" style="margin:8px 0 0">We'll add it after a quick check. Your entry shows the group as soon as it's approved.</p>
      </div>
+     <label class="show-me"><input type="checkbox" id="f-show"> Show my name and time on the brag board 😎</label>
+     <div id="f-named" hidden>
+     <label class="label" for="f-name">Your name (a nickname is fine)</label>
+     <input type="text" id="f-name" maxlength="40" autocomplete="name">
      <div class="two">
       <div><label class="label" for="f-sex">Category (optional)</label><select id="f-sex" class="pick"><option value="">Prefer not to say</option><option value="F">Female</option><option value="M">Male</option></select></div>
       <div><label class="label" for="f-age">Age group on race day (optional)</label><select id="f-age" class="pick"><option value="">Prefer not to say</option><option value="JUN">Junior (under 20)</option><option value="SEN">Senior (20–39)</option><option value="VET">Veteran (40–49)</option><option value="MAS">Master (50–59)</option><option value="GM">Grand Master (60–69)</option><option value="GGM">Great Grand Master (70+)</option></select></div>
      </div>
-     <p class="muted" style="margin:6px 0 0">Category and age group are only used for the leaderboard filters. They don't show next to your name.</p>
+     <p class="muted" style="margin:6px 0 0">Category and age group are only used for the brag board filters. They don't show next to your name.</p>
+     </div>
      <span class="label">Distance and goal</span>
      <p style="margin:0;font-weight:800" id="f-summary">–</p>
      <p class="muted" style="margin:4px 0 12px">Comes from your pace above. Change it there.</p>
@@ -634,15 +656,17 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
        <div><input class="plain" type="number" id="fa-s" min="0" max="59" aria-label="Seconds" style="text-align:center"><span>sec</span></div>
       </div>
      </div>
-     <p class="muted" style="margin:12px 0 10px">Your name, club and times show on the public leaderboard. A first name or nickname is fine. <a href="https://runnersplayground.com/privacy.html">Privacy policy</a></p>
-     <button type="submit" class="btn dark" id="f-go">Add my goal</button>
+     <p class="muted" style="margin:12px 0 10px" id="f-privacy">Your time is only counted in the pace bunches, with no name attached. Your club only shows as a runner count. <a href="https://runnersplayground.com/privacy.html">Privacy policy</a></p>
+     <button type="submit" class="btn dark" id="f-go">Count me in</button>
      <div id="f-done" hidden style="margin-top:14px" class="banner">
       <b id="f-done-msg"></b>
       <div class="row" id="f-cal" style="margin-top:10px"><a class="btn sm tq" id="f-gcal" target="_blank" rel="noopener" href="#">Google Calendar reminder</a><button type="button" class="btn sm" id="f-ics">Phone calendar (.ics)</button></div>
      </div>
     </form>
     <div>
-     <div class="chart-head"><h3 style="font-size:22px">Live leaderboard</h3><button type="button" class="btn sm" id="lb-refresh">Refresh</button></div>
+     <div class="chart-head"><h3 style="font-size:22px">😎 Brag board</h3><button type="button" class="btn sm" id="lb-refresh">Refresh</button></div>
+     <p class="muted" style="margin:0 0 6px">Only runners who chose to show their name. Your own hidden entry shows here for you alone, so you can log your time or edit it.</p>
+     <details class="lb-filters"><summary>Filters</summary>
      <span class="label">Distance</span>
      <div class="chips" id="lb-dist"></div>
      <span class="label">Category</span>
@@ -656,12 +680,14 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
       <button type="button" id="r-fast" aria-pressed="true">Fastest</button>
       <button type="button" id="r-pace" aria-pressed="false">Pacing champion</button>
      </div>
+     </details>
      <p class="muted" id="lb-note"></p>
      <p id="lb-example" class="banner" style="font-weight:700;font-size:14px" hidden>These are example results to show how the leaderboard works. They disappear as soon as real runners add their results.</p>
     </div>
    </div>
    <div class="scroll lb" style="margin-top:14px">
     <table><thead><tr><th>#</th><th>Runner</th><th>Distance</th><th>Goal</th><th>Actual</th><th>vs goal</th></tr></thead><tbody id="lb-body"></tbody></table>
+   </div>
    </div>
   </div>
 
@@ -780,7 +806,8 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
 
 <div class="modal" id="mo-edit" role="dialog" aria-modal="true" aria-labelledby="mo-edit-h"><div class="box">
  <h2 id="mo-edit-h">Edit my entry</h2>
- <label class="label" for="e-name">Your name</label><input type="text" id="e-name" maxlength="40">
+ <label class="show-me" style="margin-top:6px"><input type="checkbox" id="e-show"> Show my name on the brag board</label>
+ <div id="e-named"><label class="label" for="e-name">Your name</label><input type="text" id="e-name" maxlength="40"></div>
  <label class="label" for="e-club">Club or group</label><select id="e-club" class="pick"><option value="">Not in a club or group</option></select>
  <div class="two">
   <div><label class="label" for="e-sex">Category (optional)</label><select id="e-sex" class="pick"><option value="">Prefer not to say</option><option value="F">Female</option><option value="M">Male</option></select></div>
@@ -800,7 +827,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  </div>
  <p class="muted" id="e-msg" aria-live="polite" style="color:var(--pk-d);font-weight:800;min-height:1.2em"></p>
  <div class="row"><button type="button" class="btn dark" id="e-save">Save changes</button><button type="button" class="btn" data-close>Cancel</button></div>
- <p style="margin:16px 0 0"><button type="button" class="btn sm" id="e-del" style="background:var(--pk-l)">Remove me from this leaderboard</button></p>
+ <p style="margin:16px 0 0"><button type="button" class="btn sm" id="e-del" style="background:var(--pk-l)">Remove my entry</button></p>
 </div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

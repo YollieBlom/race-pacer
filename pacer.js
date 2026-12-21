@@ -222,6 +222,7 @@ const render = () => {
   }).join('');
   $('f-summary').textContent = S.dist.label + ' · goal ' + fmtDur(R.target) + ' (' + fmtPace(R.avg) + '/km)';
   tele(S.hover); draw(); saveLocal();
+  if (window.BUNCH_READY) renderBunch();
 };
 const renderHeat = () => {
   if (!S.wx) { $('k-heat').textContent = '–'; $('k-heat2').textContent = S.race.coords ? 'race-morning weather · forecast appears about 2 weeks out' : 'race-morning weather'; return; }
@@ -527,13 +528,71 @@ const comboFor = sel => {
 const fillFormGroups = () => { const sel = $('f-club'); fillGroupSelect(sel, sel.dataset.want != null ? sel.dataset.want : (store.get('myclub') || '')); $('f-newgrp').hidden = sel.value !== '__new'; };
 $('f-club').addEventListener('change', e => { e.target.dataset.want = e.target.value; $('f-newgrp').hidden = e.target.value !== '__new'; if (e.target.value === '__new') $('f-ng-name').focus(); });
 const setupBoardForm = () => {
-  $('f-done').hidden = true; fillFormGroups();
+  $('f-done').hidden = true; fillFormGroups(); showNamed();
   if (!$('f-sex').dataset.set) { $('f-sex').value = store.get('mysex') || ''; $('f-age').value = store.get('myage') || ''; $('f-sex').dataset.set = 1; }
   const done = isDone(S.race);
-  $('lb-title').textContent = done ? '🏆 Ran this race? Add your result' : '🏆 Show me on the leaderboard';
+  $('lb-title').textContent = done ? '👟 Who ran my pace?' : '👟 Who\'s running my pace?';
+  $('f-head').textContent = done ? 'Ran it? Add your time' : 'Count me in';
+  $('f-sub').innerHTML = done ? 'Add your finish time to the count. <b>Nobody sees your name</b> unless you choose to show it.' : 'Add your goal to the count. <b>Nobody sees your name</b> unless you choose to show it.';
   $('f-actual').hidden = !done; $('f-cal').hidden = done;
-  $('f-go').textContent = done ? 'Add my result' : 'Add my goal';
+  $('f-go').textContent = done ? 'Add my result' : 'Count me in';
 };
+/* Anonymous by default: hidden entries are saved with the name "(hidden)" and never shown to others. */
+const HIDDEN = '(hidden)';
+const isHidden = e => String(e.name || '').trim() === HIDDEN;
+const showNamed = () => {
+  const on = $('f-show').checked;
+  $('f-named').hidden = !on;
+  $('f-privacy').innerHTML = (on ? 'Your name, club and times show on the public brag board. A first name or nickname is fine.' : 'Your time is only counted in the pace bunches, with no name attached. Your club only shows as a runner count.') + ' <a href="https://runnersplayground.com/privacy.html">Privacy policy</a>';
+  if (on) $('f-name').focus({ preventScroll: true });
+};
+$('f-show').addEventListener('change', showNamed);
+$('e-show').addEventListener('change', () => { $('e-named').hidden = !$('e-show').checked; });
+/* pace bunches: how many runners planned (or ran) this distance, grouped in time bands, no names */
+function renderBunch() {
+  const box = $('bunch'); if (!box || !S.race || !S.dist) return;
+  const done = isDone(S.race), D = S.dist.km;
+  const all = S.lb.entries.filter(e => !e.example);
+  const list = all.filter(e => { const d = distOfEntry(e); return d && d.key === S.dist.key; })
+    .map(e => ({ e, t: (done && parseT(e.actualTime)) || parseT(e.goalTime) })).filter(x => x.t);
+  const size = (D <= 10 ? 5 : D <= 25 ? 10 : D <= 45 ? 15 : 30) * 60;
+  const band = t => Math.floor(t / size) * size;
+  const hm = t => { const h = Math.floor(t / 3600), m = Math.round(t % 3600 / 60); return h ? h + ':' + pad2(m) : String(m); };
+  const lbl = b => (b + size <= 3600 ? hm(b) + '–' + hm(b + size) + ' min' : hm(b) + '–' + hm(b + size));
+  const meB = S.goal ? band(S.goal) : null;
+  const counts = {}; list.forEach(x => { const b = band(x.t); counts[b] = (counts[b] || 0) + 1; });
+  const mineHere = list.filter(x => mineOf(x.e.id));
+  const n = list.length, verb = done ? 'ran' : 'have planned';
+  let html = `<h3>👟 ${n ? n + ' runner' + (n === 1 ? '' : 's') + ' ' + (n === 1 ? (done ? 'ran' : 'has planned') : verb) : 'Nobody has added a ' + (done ? 'time' : 'goal') + ' yet for'} ${esc(S.dist.label)}</h3>`;
+  if (meB != null) {
+    const k = (counts[meB] || 0) - mineHere.filter(x => band(x.t) === meB).length;
+    html += `<p class="you">Your ${done ? 'time' : 'goal'} of ${fmtDur(S.goal)} puts you in the <mark>${lbl(meB)}</mark> bunch${k > 0 ? ' with ' + k + ' other' + (k === 1 ? '' : 's') + '.' : '. Be the first one in it!'}</p>`;
+  }
+  if (n) {
+    const keys = Object.keys(counts).map(Number).concat(meB != null ? [meB] : []);
+    let lo = Math.min(...keys), hi = Math.max(...keys);
+    const MAX = 12;
+    if ((hi - lo) / size + 1 > MAX) {
+      const c = band(list.map(x => x.t).sort((a, b) => a - b)[Math.floor(n / 2)]);   /* centre on the crowd */
+      lo = Math.max(lo, c - Math.floor(MAX / 2) * size); hi = lo + (MAX - 1) * size;
+      if (hi > Math.max(...keys)) { hi = Math.max(...keys); lo = hi - (MAX - 1) * size; }
+    }
+    const meBar = meB == null ? null : Math.min(hi, Math.max(lo, meB));   /* far from the crowd: your end bar lights up */
+    const rows = [];
+    for (let b = lo; b <= hi; b += size) {
+      let c = counts[b] || 0, name = lbl(b);
+      if (b === lo) { const under = keys.filter(k => k < lo).reduce((a, k) => a + (counts[k] || 0), 0); if (under || (meB != null && meB < lo)) { c += under; name = 'under ' + hm(lo + size) + (lo + size <= 3600 ? ' min' : ''); } }
+      if (b === hi) { const over = keys.filter(k => k > hi).reduce((a, k) => a + (counts[k] || 0), 0); if (over || (meB != null && meB > hi)) { c += over; name = hm(hi) + (hi <= 3600 ? ' min' : '') + ' +'; } }
+      rows.push({ b, c, name });
+    }
+    const top = Math.max(1, ...rows.map(r => r.c));
+    html += '<div class="bars" role="img" aria-label="Runners per time band">' + rows.map(r => `<div class="bar${r.b === meBar ? ' me' : ''}"><span>${r.name}</span><i style="width:${r.c ? Math.max(4, r.c / top * 100) : 0}%"></i><b>${r.c}</b></div>`).join('') + '</div>';
+  } else html += '<p class="muted" style="margin:0">Add yours below, and you\'ll see the bunches fill up as your friends join in.</p>';
+  const byClub = {}; all.forEach(e => { const c = String(e.club || '').trim(); if (c) byClub[c] = (byClub[c] || 0) + 1; });
+  const clubs = Object.entries(byClub).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 5);
+  if (clubs.length) html += `<div class="clubs-out"><b>🏆 Clubs out in force${S.race.distances.length > 1 ? ' (all distances)' : ''}</b><ol>${clubs.map(([c, k]) => `<li>${esc(c)} · ${k} runner${k === 1 ? '' : 's'}</li>`).join('')}</ol></div>`;
+  box.innerHTML = html;
+}
 const loadBoard = async () => {
   const url = lbUrl(S.race); if (!url) return;
   $('lb-refresh').textContent = 'Loading…';
@@ -550,7 +609,8 @@ const loadBoard = async () => {
 };
 const boardEntries = () => S.lb.entries.length ? S.lb.entries : (S.lb.loaded && isDone(S.race) ? (S.race.examples || []).map((e, i) => ({ ...e, id: 'ex' + i, example: true })) : []);
 const renderBoard = () => {
-  const all = boardEntries();
+  renderBunch();
+  const all = boardEntries().filter(e => !isHidden(e) || mineOf(e.id));
   $('lb-example').hidden = !all.some(e => e.example);
   const used = new Set(all.map(e => String(e.club || '').trim()).filter(Boolean));
   const clubs = groupNames().filter(c => used.has(c)).concat([...used].filter(c => !groupNames().includes(c))).sort((a, b) => a.localeCompare(b));
@@ -569,8 +629,8 @@ const renderBoard = () => {
   const fin = rows.filter(r => r.a), pend = rows.filter(r => !r.a);
   if (S.lb.rank === 'fastest') fin.sort((x, y) => S.lb.dist === 'all' ? x.ap - y.ap : x.a - y.a);
   else fin.sort((x, y) => (Math.abs(x.diff ?? 1e9) - Math.abs(y.diff ?? 1e9)) || ((x.diff ?? 1e9) - (y.diff ?? 1e9)));
-  if (!rows.length) { $('lb-body').innerHTML = `<tr><td colspan="6">${all.length ? 'Nobody matches these filters yet.' : isDone(S.race) ? 'No results yet. Ran it? Add yours!' : 'No goals yet. Be the first to lock yours in!'}</td></tr>`; return; }
-  const who = r => `<b>${esc(r.e.name || 'Runner')}</b>${r.e.example ? ' <span class="badge slow">Example</span>' : ''}${mineOf(r.e.id) ? ` <span class="badge good">you</span> <button type="button" class="edit-me" data-edit="${esc(r.e.id)}">Edit</button>` : ''}${r.club ? `<br><span class="club">${esc(r.club)}</span>` : ''}`;
+  if (!rows.length) { $('lb-body').innerHTML = `<tr><td colspan="6">${all.length ? 'Nobody matches these filters yet.' : 'Nobody has chosen to show their name yet. Brave enough to be first? 😎'}</td></tr>`; return; }
+  const who = r => `<b>${isHidden(r.e) ? 'You' : esc(r.e.name || 'Runner')}</b>${isHidden(r.e) ? ' <span class="badge slow">hidden from others</span>' : ''}${r.e.example ? ' <span class="badge slow">Example</span>' : ''}${mineOf(r.e.id) ? ` <span class="badge good">you</span> <button type="button" class="edit-me" data-edit="${esc(r.e.id)}">Edit</button>` : ''}${r.club ? `<br><span class="club">${esc(r.club)}</span>` : ''}`;
   const medal = i => i < 3 ? `<span class="medal" style="background:${['#FFD23F', '#E4EEF6', '#FFC2D4'][i]}">${i + 1}</span>` : '#' + (i + 1);
   let html = fin.map((r, i) => {
     const vs = r.diff == null ? '–' : `<span class="badge ${r.diff <= 0 ? 'good' : 'slow'}">${r.diff <= 0 ? '−' : '+'}${fmtDur(Math.abs(r.diff))}</span>`;
@@ -591,6 +651,7 @@ $('lb-age').addEventListener('click', e => { const c = e.target.closest('[data-l
 $('r-fast').addEventListener('click', () => { S.lb.rank = 'fastest'; renderBoard(); });
 $('r-pace').addEventListener('click', () => { S.lb.rank = 'pacing'; renderBoard(); });
 $('lb-refresh').addEventListener('click', loadBoard);
+window.BUNCH_READY = true;
 /* entries added from this device: [{ id, key, race }] — the key lets only this device edit or remove them */
 const mine = () => store.get('mine') || [];
 const mineOf = id => mine().find(m => String(m.id) === String(id));
@@ -598,9 +659,9 @@ const newKey = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b =>
 const post = body => fetch(lbUrl(S.race), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
 $('goal-form').addEventListener('submit', async e => {
   e.preventDefault();
-  const name = $('f-name').value.trim(), isNew = $('f-club').value === '__new';
-  const club = isNew ? $('f-ng-name').value.trim() : $('f-club').value, sex = $('f-sex').value, age = $('f-age').value;
-  if (!name) { toast('Please add your name.'); return; }
+  const show = $('f-show').checked, name = show ? $('f-name').value.trim() : HIDDEN, isNew = $('f-club').value === '__new';
+  const club = isNew ? $('f-ng-name').value.trim() : $('f-club').value, sex = show ? $('f-sex').value : '', age = show ? $('f-age').value : '';
+  if (!name) { toast('Please add your name, or untick "Show my name".'); $('f-name').focus(); return; }
   if (isNew && !club) { toast('Please add the name of your group.'); $('f-ng-name').focus(); return; }
   const done = isDone(S.race);
   const actual = (+$('fa-h').value || 0) * 3600 + (+$('fa-m').value || 0) * 60 + (+$('fa-s').value || 0);
@@ -612,12 +673,12 @@ $('goal-form').addEventListener('submit', async e => {
     store.set('mine', mine().concat(isNew ? { id, key, race: S.race.id, pending: club } : { id, key, race: S.race.id }));
     if (acct()) acct().saveEntry({ id, key, race: S.race.id }).catch(() => {});
     if (isNew) { post({ action: 'group_request', group: club, town: $('f-ng-town').value.trim(), name }).catch(() => {}); $('f-ng-name').value = ''; $('f-ng-town').value = ''; $('f-club').dataset.want = ''; fillFormGroups(); }
-    store.set('mysex', sex); store.set('myage', age);
+    if (show) { store.set('mysex', sex); store.set('myage', age); }
     if (done) await post({ action: 'log_actual', race: S.race.id, id, key, actualTime: fmtHMS(actual) });
     if (!isNew) store.set('myclub', club);
-    $('f-done-msg').textContent = done ? `${name}'s result is on the leaderboard: ${fmtDur(actual)} for ${S.dist.label} (goal ${fmtDur(S.goal)}). Well run!` : `${name} is locked in for ${S.dist.label} at ${fmtDur(S.goal)}! Set a reminder to log your real time after the race.`;
+    $('f-done-msg').textContent = done ? `${show ? name + ' is' : 'You\'re'} counted: ${fmtDur(actual)} for ${S.dist.label}. Well run!` : `${show ? name + ' is' : 'You\'re'} in the ${S.dist.label} bunch at ${fmtDur(S.goal)}${show ? '' : ' (no name shown)'}! Set a reminder to log your real time after the race.`;
     $('f-gcal').href = gcalUrl(); $('f-done').hidden = false; $('f-name').value = '';
-    toast('Goal added to the leaderboard!'); await loadBoard();
+    toast(show ? 'You\'re on the brag board!' : 'You\'re counted in your bunch!'); await loadBoard();
   } catch (err) { toast('Could not save. Check your connection and try again.'); }
   finally { $('f-go').disabled = false; $('f-go').textContent = isDone(S.race) ? 'Add my result' : 'Add my goal'; }
 });
@@ -628,7 +689,8 @@ $('lb-body').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]'); if (!b) return;
   const en = S.lb.entries.find(x => String(x.id) === b.dataset.edit); if (!en) return;
   S.lb.editing = en.id;
-  $('e-name').value = en.name || '';
+  $('e-show').checked = !isHidden(en); $('e-named').hidden = isHidden(en);
+  $('e-name').value = isHidden(en) ? '' : (en.name || '');
   const pend = (mineOf(en.id) || {}).pending;
   fillGroupSelect($('e-club'), en.club || (pend || ''), en.club ? '' : pend);
   $('e-sex').value = en.sex || ''; $('e-age').value = en.age || '';
@@ -640,8 +702,8 @@ $('lb-body').addEventListener('click', e => {
 const entryCall = async body => { const r = await post(body); const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error(j.error || 'Could not save.'); return j; };
 $('e-save').addEventListener('click', async () => {
   const m = mineOf(S.lb.editing); if (!m) return;
-  const name = $('e-name').value.trim(), g = hmsTo('eg'), a = hmsTo('ea');
-  if (!name) { $('e-msg').textContent = 'Please add your name.'; return; }
+  const name = $('e-show').checked ? $('e-name').value.trim() : HIDDEN, g = hmsTo('eg'), a = hmsTo('ea');
+  if (!name) { $('e-msg').textContent = 'Please add your name, or untick "Show my name".'; return; }
   if (g <= 0) { $('e-msg').textContent = 'Please add your goal time.'; return; }
   $('e-save').disabled = true;
   try { await entryCall({ action: 'edit_entry', id: m.id, key: m.key, name, club: $('e-club').value, sex: $('e-sex').value, age: $('e-age').value, goalTime: fmtHMS(g), actualTime: a > 0 ? fmtHMS(a) : '' }); $('mo-edit').classList.remove('open'); toast('Your entry is updated.'); await loadBoard(); }
@@ -652,7 +714,7 @@ $('e-del').addEventListener('click', async () => {
   const m = mineOf(S.lb.editing); if (!m) return;
   if (!confirm('Remove yourself from this leaderboard? This cannot be undone.')) return;
   $('e-del').disabled = true;
-  try { await entryCall({ action: 'delete_entry', id: m.id, key: m.key }); store.set('mine', mine().filter(x => String(x.id) !== String(m.id))); if (acct()) acct().removeEntry(m.id).catch(() => {}); $('mo-edit').classList.remove('open'); toast('You have been removed from the leaderboard.'); await loadBoard(); }
+  try { await entryCall({ action: 'delete_entry', id: m.id, key: m.key }); store.set('mine', mine().filter(x => String(x.id) !== String(m.id))); if (acct()) acct().removeEntry(m.id).catch(() => {}); $('mo-edit').classList.remove('open'); toast('Your entry has been removed.'); await loadBoard(); }
   catch (err) { $('e-msg').textContent = err.message; }
   finally { $('e-del').disabled = false; }
 });
