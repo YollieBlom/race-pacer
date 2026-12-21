@@ -91,6 +91,8 @@ button,input,select{font:inherit;color:inherit}
 .race-btn small{font-weight:700;font-size:13px}
 .save-btn{min-height:48px;padding:8px 16px;border:var(--line);border-radius:16px;background:#fff;font:900 16px 'Nunito',sans-serif;color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
 .save-btn[aria-pressed=true]{background:var(--pk)}
+.ran-btn{display:inline-flex;align-items:center;text-decoration:none;background:var(--ye)}
+.ran-btn[hidden]{display:none}
 .save-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
 .save-msg{flex-basis:100%;text-align:right;font-weight:800;font-size:14px;min-height:0}
 .save-msg:empty{display:none}
@@ -462,6 +464,7 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
    <select id="race-sel" class="race-sel" tabindex="-1" aria-hidden="true" hidden></select>
    <button type="button" class="race-btn" id="race-btn" aria-haspopup="dialog">🔎 Change race <small>· all SA races</small></button>
    <button type="button" class="save-btn" id="save-btn" aria-pressed="false">☆ Save race</button>
+   <a class="save-btn ran-btn" id="ran-btn" hidden href="https://runnersplayground.com/quest.html">✅ I ran it! Get my stamp</a>
    <span class="save-msg" id="save-msg" aria-live="polite"></span>
    <div class="seg" id="dist-seg" role="group" aria-label="Distance"></div>
    <div class="seg sm" id="watch-seg" role="group" aria-label="Distance on your watch" hidden></div>

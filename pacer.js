@@ -376,7 +376,15 @@ const setupRace = (id, distKey) => {
   setupDistance();
   loadWeather(); setupBoard(); showPred(); paintSave();
 };
+/* finished race: "I ran it" sends the race to Playground Quest, which stamps the runner's race passport */
+const ranLink = () => {
+  const b = $('ran-btn'); if (!b) return;
+  b.hidden = !isDone(S.race) || !S.race.date;
+  const q = new URLSearchParams({ ran: S.race.id, km: S.dist.km, n: S.race.name || '', dt: S.race.date || '', p: S.race.province || '', dl: S.dist.label || '' });
+  b.href = 'https://runnersplayground.com/quest.html?' + q.toString();
+};
 const setupDistance = () => {
+  ranLink();
   if (!S.dist.watchKm) S.watch = false;
   $('pr-race').textContent = (S.race.name || 'this race') + ' (' + S.dist.label + ')';
   $('watch-seg').hidden = !S.dist.watchKm;
