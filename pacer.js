@@ -823,73 +823,6 @@ function showPred() {
   $('pr-heat2').textContent = cost == null ? 'heat added when the forecast appears (about 2 weeks out)' : cost > 0 ? 'with race-morning heat (+' + cost.toFixed(1) + '%)' : 'race morning looks cool: no heat penalty';
   $('pr-out').hidden = false;
 }
-/* runs logged in Playground Quest (main site), borrowed from this device through bridge.html */
-const BRIDGE = window.TRP_BRIDGE || 'https://runnersplayground.com/bridge.html';
-let bridgeFrame = null;
-const questRuns = () => new Promise((res, rej) => {
-  const origin = new URL(BRIDGE).origin;
-  const done = (fn, v) => { clearTimeout(timer); window.removeEventListener('message', onMsg); fn(v); };
-  const onMsg = e => { if (e.origin === origin && e.data && e.data.type === 'trp-runs') done(res, e.data); };
-  const timer = setTimeout(() => done(rej, new Error('timeout')), 5000);
-  window.addEventListener('message', onMsg);
-  const ask = () => bridgeFrame.contentWindow.postMessage({ type: 'trp-get-runs' }, origin);
-  if (bridgeFrame && bridgeFrame.dataset.ready) ask();
-  else {
-    if (!bridgeFrame) { bridgeFrame = document.createElement('iframe'); bridgeFrame.src = BRIDGE; bridgeFrame.title = 'Playground Quest runs'; bridgeFrame.hidden = true; bridgeFrame.setAttribute('aria-hidden', 'true'); bridgeFrame.tabIndex = -1; document.body.appendChild(bridgeFrame); }
-    bridgeFrame.addEventListener('load', () => { bridgeFrame.dataset.ready = '1'; ask(); }, { once: true });
-  }
-});
-/* One button: logged-in members get the runs in their Run Diary account; everyone else gets the
-   runs on this phone (the Diary copies saved runs into Playground Quest, which the bridge shares). */
-$('pr-quest').addEventListener('click', async () => {
-  if (acct()) { $('pr-diary').click(); return; }
-  const info = $('pr-info'), btn = $('pr-quest');
-  $('pr-err').textContent = ''; info.textContent = 'Looking for your diary runs…'; btn.disabled = true;
-  try {
-    const j = await questRuns();
-    const D = S.dist.km, now = Date.now();
-    P.base = baseFit(j.runs || []); store.set('base', P.base);
-    const pick = (j.runs || []).map(r => {
-      const age = Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5);
-      return { ...r, score: (EFFORT[r.e] || EFFORT.steady).w / (1 + Math.abs(Math.log(D / r.km))) * (1 - age / 84) };
-    }).sort((a, b) => b.score - a.score).slice(0, 5);
-    if (!pick.length) {
-      info.innerHTML = j.hasQuest
-        ? 'No runs with a <b>time</b> from the last 6 weeks on this phone yet. No problem: just type one recent time above.'
-        : 'No diary runs on this phone. No problem: just type one recent time above (or <a href="#" data-login>log in</a> if your runs are in your account).';
-      return;
-    }
-    P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(r.km), t: fmtDur(r.t), e: EFFORT[r.e] ? r.e : 'steady', c: '' }));
-    store.set('runs', P.runs); drawRuns();
-    const guessed = pick.filter(r => !EFFORT[r.e]).length;
-    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your diary.` + (guessed ? (guessed === 1 ? ' One had no effort, so it counts as Steady.' : ` ${guessed} had no effort, so they count as Steady.`) + ' ' : '');
-    P.on = true; showPred();
-  } catch (e) {
-    info.textContent = "Couldn't reach your diary runs. Check your connection and try again.";
-  } finally { btn.disabled = false; }
-});
-$('pr-diary').addEventListener('click', async () => {
-  const info = $('pr-info'), btn = $('pr-diary');
-  if (!acct()) { window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); info.textContent = 'Log in to use the runs in your Run Diary.'; return; }
-  $('pr-err').textContent = ''; info.textContent = 'Looking for your diary runs…'; btn.disabled = true;
-  try {
-    const D = S.dist.km, now = Date.now();
-    const all = (await acct().runs()).map(r => ({ d: String(r.date || ''), km: parseFloat(r.km), t: +r.secs, e: r.effort || '' }));
-    P.base = baseFit(all); store.set('base', P.base);
-    const pick = all.filter(r => {
-      const age = (now - new Date(r.d + 'T12:00:00')) / 864e5;
-      return r.km >= 0.8 && r.km <= 60 && r.t > 0 && age >= -1 && age <= 42;
-    }).map(r => ({ ...r, score: (EFFORT[r.e] || EFFORT.steady).w / (1 + Math.abs(Math.log(D / r.km))) * (1 - Math.max(0, (now - new Date(r.d + 'T12:00:00')) / 864e5) / 84) }))
-      .sort((a, b) => b.score - a.score).slice(0, 5);
-    if (!pick.length) { info.innerHTML = 'No runs from the last 6 weeks in your <a href="https://runnersplayground.com/#diary">Run Diary</a> yet. Save a few runs there (with your time) and come back.'; return; }
-    P.runs = pick.sort((a, b) => b.d.localeCompare(a.d)).map(r => ({ d: String(Math.round(r.km * 100) / 100), t: fmtDur(r.t), e: EFFORT[r.e] ? r.e : 'steady', c: '' }));
-    store.set('runs', P.runs); drawRuns();
-    info.textContent = `Added ${pick.length} recent ${pick.length === 1 ? 'run' : 'runs'} from your Run Diary.` + (pick.some(r => !EFFORT[r.e]) ? ' Runs without an effort count as Steady.' : '');
-    P.on = true; showPred();
-  } catch (e) {
-    info.textContent = "Couldn't load your diary runs right now. Check your connection and try again.";
-  } finally { btn.disabled = false; }
-});
 /* One recent run (no diary needed): pick a distance, type the time, get the prediction.
    The run counts as a race effort. Remembered on this phone only. */
 const ONE = store.get('one') || { km: '5', t: '' };
@@ -919,7 +852,6 @@ $('pr-go').addEventListener('click', predictOne);
 if (ONE.t) $('pr-time').value = ONE.t;
 if (ONE.other) $('pr-other').value = ONE.other;
 drawOne();
-$('pr-info').addEventListener('click', e => { if (e.target.closest('[data-login]')) { e.preventDefault(); window.TRP_ACCOUNT && window.TRP_ACCOUNT.open('in'); } });
 $('pr-use').addEventListener('click', () => { if (!P.res) return; setGoal(P.res); toast('Goal set to ' + fmtDur(P.res) + '. Your splits are ready!'); });
 drawRuns(); if (validRuns().length) P.on = true;
 

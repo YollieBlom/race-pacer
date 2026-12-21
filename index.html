@@ -235,7 +235,6 @@ input[type=range]{width:100%;accent-color:var(--pk);height:28px}
 .pr-q{font:700 18px 'Fredoka'}
 .pr-tl,.pr-other{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px;max-width:260px}
 .pr-tl input{width:100%;min-height:48px;padding:8px 14px;border:var(--line);border-radius:14px;background:#fff;font:800 22px 'Nunito';font-variant-numeric:tabular-nums}
-.pr-alt{border:0;background:none;padding:6px 4px;font-weight:800;font-size:14px;color:var(--slate);text-decoration:underline;cursor:pointer}
 .pr-runs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}
 .pr-chip{padding:4px 10px;border:2px solid var(--ink);border-radius:999px;background:var(--tq-l);font-weight:800;font-size:13px}
 .pr-run{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 12px 10px;border:2px solid var(--ink);border-radius:16px;background:var(--tq-l)}
@@ -510,11 +509,11 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
  <div class="slims">
   <div class="card fold slim tq" id="pr-card">
    <h2>⏱️ Predict my time from one recent run</h2>
-   <p class="muted" style="margin:0">No diary, no sign-up. Tell us <b>one time you ran all-out lately</b> (a parkrun is perfect) and we'll work out <b id="pr-race">this race</b>, with its hills and the race-morning heat.</p>
+   <p class="muted" style="margin:0">No diary, no sign-up. Tell us <b>one time you ran all-out lately</b> and we'll work out <b id="pr-race">this race</b>, with its hills and the race-morning heat.</p>
    <div class="pr-one">
     <span class="pr-q">I recently ran…</span>
     <div class="chips" id="pr-km" role="group" aria-label="Distance of your recent run">
-     <button type="button" class="chip" data-km="5" aria-pressed="true">5 km parkrun</button>
+     <button type="button" class="chip" data-km="5" aria-pressed="true">5 km</button>
      <button type="button" class="chip" data-km="10" aria-pressed="false">10 km</button>
      <button type="button" class="chip" data-km="21.1" aria-pressed="false">21.1 km</button>
      <button type="button" class="chip" data-km="other" aria-pressed="false">Other</button>
@@ -524,8 +523,6 @@ textarea{width:100%;min-height:220px;border:2px solid var(--ink);border-radius:1
     <small class="muted" id="pr-time-help">minutes:seconds, or h:mm:ss for longer runs (e.g. 1:58:20)</small>
     <div class="row" style="margin-top:4px">
      <button type="button" class="btn pk" id="pr-go">⏱️ Predict my time</button>
-     <button type="button" class="pr-alt" id="pr-quest">or use my Run Diary runs</button>
-     <button type="button" class="btn sm ye" id="pr-diary" hidden>📓 Use my diary runs</button>
     </div>
    </div>
    <div class="pr-runs" id="pr-runs" hidden></div>
