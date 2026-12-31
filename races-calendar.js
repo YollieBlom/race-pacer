@@ -354,6 +354,9 @@
       [d(30, "05:30"), d(14, "07:30")], { kind: "trail", note: "Pre-entry only, capped at 120 runners.", infoUrl: "https://running.life/en/event/grootvadersbosch-trail-run", entryUrl: "https://www.entryninja.com/events/84584-grootvadersbosch-trail-run" }),
     race("hermanus-trail", "Hermanus Trail Run", "2027-02-27", "WC", "Fernkloof Nature Reserve, Hermanus", [-34.42, 19.24],
       [d(35, "06:00"), d(25, "07:00"), d(15, "09:00"), d(18, "07:30", { label: "18 km beach run (Sun 28 Feb)" })], { kind: "trail", note: "Two days: 35/25/15 km on Saturday, 18 km beach run on Sunday. Combos of 53, 43 or 33 km over both days.", infoUrl: "https://racepass.com/za/races/hermanus-trail-run", entryUrl: "https://racepass.com/za/races/hermanus-trail-run" }),
+    /* new 31 Dec 2026 */
+    race("mamre-21k", "Mamre 21km Road Race", "2027-06-26", "WC", "Mamre Primary School, Atlantis", [-33.51, 18.47],
+      [d(21.1, "08:00", { cutoff: "3:30" }), d(5, "08:10", { label: "5 km fun run/walk" })], { note: "Entries not open yet.", infoUrl: "https://runningcalendar.co.za/events/mamre-21k" }),
     /* new 21 Dec 2026 */
     race("carnes-full-moon", "Carne's Full Moon Beach Run", "2026-12-23", "WC", "Wilderness Commons → NSRI Station 23, Wilderness", [-33.99, 22.58],
       [d(21, null, { note: "Starts at Swartvlei." }), d(7, null, { note: "Starts at Kleinkrantz." })], { note: "Beach run at full moon. Register at Wilderness Commons.", infoUrl: "https://gotrail.run/en/event/carnes-full-moon-beach-run", entryUrl: "https://www.entryninja.com/events/84732-full-moon-beach-run" }),
@@ -414,13 +417,13 @@
     race("legends-township", "Legends Township Marathon", "2027-02-28", "GP", "Eldorado Park Ext 6 soccer fields, Soweto", [-26.30, 27.90],
       [d(42.2, "06:00"), d(21.1, "05:30"), d(5, "06:10")], { note: "There's also a 10 km walk at 06:00.", infoUrl: "https://runningcalendar.co.za/events/township-marathon" }),
     race("edenvale-marathon", "Edenvale Marathon", "2027-03-07", "GP", "Edenvale Sports Club, Edenvale", [-26.14, 28.15],
-      [d(42.2, "06:00"), d(16, "06:00"), d(5, "06:15")], { infoUrl: "https://runningcalendar.co.za/events/edenvale-marathon", entryUrl: "https://www.edenvalemarathon.co.za/" }),
+      [d(42.2, "06:00"), d(16, "06:00"), d(5, "06:15")], { infoUrl: "https://runningcalendar.co.za/events/edenvale-marathon", entryUrl: "https://secure.onreg.com/onreg2/front/step1.php?id=8179" }),
     race("irene-new-year", "Irene New Year Road Run", "2027-01-01", "GP", "Irene Country Club, Centurion", [-25.88, 28.22],
       [d(21.1, "06:30", { cutoff: "4:00" }), d(15, "06:30"), d(10, "06:30"), d(5, "06:30"), d(3, "06:30")], { note: "Race-morning entries from 05:40 (R30 extra).", infoUrl: "https://runningcalendar.co.za/events/irene-new-year-road-runwalk", entryUrl: "https://www.entryninja.com/events/84852" }),
     race("arc-irene-trail", "ARC Irene Trail Run/Walk", "2027-01-01", "GP", "Irene Athletics Clubhouse, ARC Irene, Nelmapius Drive, Centurion", [-25.88, 28.22],
       [d(21), d(15), d(10), d(5), d(3)], { kind: "trail", note: "The 3 km is half trail, half road. Start times not published yet. Race-day entries cost R30 more. No pets.", infoUrl: "https://running.life/en/event/arc-irene-trail-runwalk/2027-01-01", entryUrl: "https://www.entryninja.com/events/84851-arc-irene-trail-runwalk" }),
     race("akasia", "Wonderpark Akasia Marathon", "2027-01-30", "GP", "Wonderpark Shopping Centre, Akasia", [-25.68, 28.12],
-      [d(42.2, "05:30"), d(21.1, "05:30"), d(10, "06:00"), d(5, "06:10")], { note: "Cape100 qualifier. Pre-entry only: no race-day entries.", infoUrl: "https://runningcalendar.co.za/events/wonderpark-akasia-road-race" }),
+      [d(42.2, "05:30"), d(21.1, "05:30"), d(10, "06:00"), d(5, "06:10")], { note: "Cape100 qualifier. Pre-entry only: no race-day entries.", infoUrl: "https://runningcalendar.co.za/events/wonderpark-akasia-road-race", entryUrl: "https://www.entryninja.com/events/84859" }),
     race("johnson-crane", "Johnson Crane Hire Marathon", "2027-01-24", "GP", "Willowmoore Park, Benoni", [-26.19, 28.31],
       [d(42.2, "05:30", { cutoff: "5:30" }), d(21.1, "05:30", { cutoff: "5:30" }), d(10, "05:45"), d(5, "05:45"), d(1)],
       { note: "Flat double lap, wave starts. Huge qualifier field (about 12,000 finishers).", infoUrl: "https://runningcalendar.co.za/events/johnson-crane-marathon", entryUrl: "https://secure.onreg.com/onreg2/front/step1.php?id=8089" }),
@@ -431,7 +434,7 @@
     race("johannesburg-marathon", "Johannesburg City Marathon", "2027-03-14", "GP", "Klipriviersberg Recreation Centre, Johannesburg", [-26.29, 28.03],
       [d(42.2, "06:00", { cutoff: "6:00" }), d(21.1, "06:00"), d(10, "07:00")], { note: "Rolling Highveld city course. Entries via PeakTiming.", infoUrl: "https://runningcalendar.co.za/events/johannesburg-city-marathon" }),
     race("tshwane-north-ultra", "Tshwane North Ultra", "2027-04-17", "GP", "Akasia Community Hall, Pretoria", [-25.65, 28.10],
-      [d(50, "06:00"), d(21.1, "06:00"), d(10, "06:00"), d(5, "06:00")], { note: "AGN league race." }),
+      [d(50, "06:00"), d(21.1, "06:00"), d(10, "06:00"), d(5, "06:00")], { note: "AGN league race. No temporary licences on the 50 km.", infoUrl: "https://running.life/en/event/tshwane-north-ultra", entryUrl: "https://www.entryninja.com/events/84964-tshwane-north-ultra" }),
     race("wally-hayward", "MiWay Wally Hayward Marathon", "2027-05-01", "GP", "Centurion Rugby Club, Centurion", [-25.86, 28.19],
       [d(42.2, "06:30", { cutoff: "5:30", climb: 326 }), d(21.1, "06:30", { cutoff: "3:30" }), d(10, "07:00", { cutoff: "2:00" }), d(4.9, "07:15")],
       { note: "Gentle double lap of Centurion highways. Last weekend to qualify for Comrades.", infoUrl: "https://runningcalendar.co.za/events/wally-hayward-marathon" }),
@@ -576,7 +579,7 @@
     q("galleria-mall-challenge", "Galleria Mall Challenge", "2027-03-07", "KZN", "Galleria Mall, Amanzimtoti", [-30.03, 30.89], "21.1 10 5", "06:00"),
     q("umhlathuze-crocs", "Umhlathuze Crocs Marathon", "2027-03-13", "KZN", "Addison Park, Empangeni", [-28.75, 31.89], "42.2 21.1 10", "05:30"),
     q("watercrest-wild-run", "Watercrest Wild Run", "2027-03-14", "KZN", "Watercrest Mall, Waterfall", [-29.75, 30.83], "21.1 10", "06:00"),
-    q("harry-gwala-marathon", "Harry Gwala District Marathon", "2027-03-14", "KZN", "R612, Highflats", [-30.27, 30.20], "42.2 21.1 10 5", "06:00"),
+    q("harry-gwala-marathon", "Harry Gwala District Marathon", "2027-03-14", "KZN", "R612, Highflats", [-30.27, 30.20], "42.2 21.1 10 5", "06:00", { note: "Finish at Umzimkhulu TVET College. Number collection Sat 13 Mar at Peace Initiative Town Hall, Ixopo. R50 extra from 1 March.", infoUrl: "https://running.life/en/event/harry-gwala-district-marathon", entryUrl: "https://www.eventtiming.info/entryonline.php?id=1520" }),
     q("sazi-langa", "Sazi Langa Race", "2027-03-21", "KZN", "Mtshawazo Primary School", null, "21.1 10", "07:30"),
     q("dolphin-coast-marathon", "Balwin Dolphin Coast Marathon", "2027-03-21", "KZN", "Lifestyle Centre, Ballito", [-29.54, 31.21], "42.2 21.1 10", "05:00"),
     q("battlefields-marathon", "Battlefields Marathon", "2027-04-10", "KZN", "Hutten Park Primary School, Newcastle", [-27.76, 29.93], "42.2 21.1 10 5", "05:30"),
@@ -805,7 +808,7 @@
     race("mimosa-mall-marathon", "Mimosa Mall Marathon", "2027-02-27", "FS", "Mimosa Mall, Bloemfontein", [-29.12, 26.21],
       [d(42.2, "05:30"), d(21.1, "05:30"), d(10, "06:30"), d(5, "06:35")], { infoUrl: "https://runningcalendar.co.za/events/mimosa-mall-marathon", entryUrl: "https://www.entryninja.com/events/84652-mimosa-mall-marathon-2027" }),
     race("surrender-hill", "VKB Surrender Hill Marathon", "2027-03-06", "FS", "NG Kerk Fouriesburg", [-28.622114, 28.206803],
-      [d(42.2), d(21.1), d(10), d(5)], { note: "Scenic, hilly out-and-back towards Clarens.", infoUrl: "https://racepass.com/za/races/surrender-hill-marathon" }),
+      [d(42.2, "06:00"), d(21.1, "06:10"), d(10, "06:20"), d(5, "06:30")], { note: "Scenic, hilly out-and-back towards Clarens. Race-day entries 04:00–05:00.", infoUrl: "https://runningcalendar.co.za/events/surrender-hill-marathon", entryUrl: "https://secure.onreg.com/onreg2/front/step1.php?id=8205" }),
 
     /* new 21 Dec 2026 */
     race("brandwaterkom-trail", "Brandwaterkom Unforgettable Trail (BUT)", "2027-01-02", "FS", "Oranje Guest Farm, Fouriesburg", [-28.62, 28.21],
@@ -832,7 +835,7 @@
       [d(42.2), d(21.1), d(10), d(5)], { note: "The 5 km is a fun walk.", infoUrl: "https://running.life/en/event/siku-sports-club-marathon", entryUrl: "https://www.entryninja.com/events/84288-siku-sports-club-marathon" }),
     race("marakele", "Powerade Marakele Marathon", "2027-03-06", "LP", "Marakele National Park, Thabazimbi", [-24.43, 27.60],
       [d(42.2, "06:00"), d(21.1, "06:15"), d(10, "06:30"), d(5, "07:00")],
-      { note: "Hilly out-and-back inside an unfenced Big 5 park. Cape100 qualifier.", infoUrl: "https://runningcalendar.co.za/events/marakele-marathon" }),
+      { note: "Hilly out-and-back inside an unfenced Big 5 park. Cape100 qualifier.", infoUrl: "https://runningcalendar.co.za/events/marakele-marathon", entryUrl: "https://events.myactive.co.za/event/39306/powerade-marakele-marathon-2027-18th-edition" }),
     race("johannes-mosehla", "Johannes Mosehla Challenge", "2027-01-30", "LP", "Old Peter Mokaba Stadium, Polokwane", [-23.90, 29.45],
       [d(21.1, "05:30"), d(10, "05:30"), d(5, "05:45")], { infoUrl: "https://runningcalendar.co.za/events/polokwane-half-marathon", entryUrl: "https://secure.onreg.com/onreg2/front/step1.php?id=8228" }),
     race("hoedspruit-wildlife-haven", "Hoedspruit Wildlife Haven Half Marathon", "2027-05-29", "LP", "Drakensig Military Sports Fields, Hoedspruit", [-24.35, 30.95],
@@ -998,7 +1001,8 @@
     "de-dekke-spar-half": "2027-02-01",
     "cdm-4-in-1": "2027-02-10",
     "jimmys-superspar-10km": "2027-02-07",
-    "polokwane-city-ultra": "2027-04-27"
+    "polokwane-city-ultra": "2027-04-27",
+    "marakele": "2027-03-01"
   };
   window.RACES.forEach(r => { const e = ENTRIES[r.id]; if (!e) return; if (/^\d{4}-\d\d-\d\d$/.test(e)) r.entriesClose = e; else r.entries = e; });
   window.PROVINCES = { MP: "Mpumalanga", GP: "Gauteng", WC: "Western Cape", KZN: "KwaZulu-Natal", EC: "Eastern Cape", FS: "Free State", NW: "North West", NC: "Northern Cape", LP: "Limpopo" };
